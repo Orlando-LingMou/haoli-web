@@ -13,7 +13,19 @@
   let media = new Map();
   const mediaRequested = new Set();
   const mediaInFlight = new Set();
-  let session = { state: null, turn: null, messages: [] };
+  let session = { state: null, turn: null, messages: [], reference: null };
+  let referencePreview = '';
+  const referenceInput = document.createElement('input');
+  referenceInput.type = 'file'; referenceInput.accept = 'image/jpeg,image/png,image/webp'; referenceInput.hidden = true;
+  referenceInput.setAttribute('aria-label', '选择物品参考图');
+  const referenceButton = document.createElement('button');
+  referenceButton.type = 'button'; referenceButton.className = 'reference-upload'; referenceButton.disabled = true;
+  referenceButton.setAttribute('aria-label', '添加物品参考图'); referenceButton.title = '添加物品参考图';
+  referenceButton.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="8" cy="8" r="1.5"/><path d="m4 17 5-5 4 4 3-3 5 5"/></svg>';
+  document.querySelector('.input-bar').prepend(referenceButton);
+  document.querySelector('.composer-wrap').append(referenceInput);
+  const referenceBar = document.createElement('div'); referenceBar.className = 'reference-bar'; referenceBar.hidden = true;
+  document.querySelector('.composer-wrap').prepend(referenceBar);
   const integrationDialog = document.createElement('dialog');
   integrationDialog.className = 'integration-dialog';
   integrationDialog.setAttribute('aria-labelledby', 'integrationTitle');
@@ -101,6 +113,67 @@
       return result;
     } finally { clearTimeout(timer); }
   }
+
+  function updateReference() {
+    referenceButton.disabled = pending || !config?.visionEnabled;
+    referenceButton.title = config?.visionEnabled ? '添加物品参考图' : '参考图识别暂不可用，先用文字描述也可以';
+    referenceBar.hidden = !session.reference;
+    if (!session.reference) { referenceBar.replaceChildren(); return; }
+    referenceBar.innerHTML = `${referencePreview ? `<img src="${referencePreview}" alt="你添加的物品参考图" />` : '<span class="reference-symbol" aria-hidden="true">▧</span>'}<span>参考图已添加</span><div>${session.reference.canRank && session.turn?.candidates?.length ? button('按参考图匹配', 'data-reference-rank') : ''}${button('移除', 'data-reference-remove')}</div>`;
+  }
+  async function compactImage(file) {
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 12 * 1024 * 1024) throw new Error('请选择不超过 12MB 的 JPG、PNG 或 WebP 物品图片。');
+    let objectUrl;
+    const bitmap = window.createImageBitmap ? await createImageBitmap(file) : await new Promise((resolve,reject)=>{objectUrl=URL.createObjectURL(file);const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>{URL.revokeObjectURL(objectUrl);reject(new Error('图片无法读取，请换一张清晰图片。'));};image.src=objectUrl;});
+    try {
+      if (bitmap.width * bitmap.height > 24000000 || Math.max(bitmap.width,bitmap.height)>8000) throw new Error('图片尺寸过大，请裁剪物品后重新上传。');
+      const scale = Math.min(1,1280/Math.max(bitmap.width,bitmap.height));
+      const canvas = document.createElement('canvas'); canvas.width = Math.round(bitmap.width*scale); canvas.height = Math.round(bitmap.height*scale);
+      const context = canvas.getContext('2d'); context.fillStyle = '#fff'; context.fillRect(0,0,canvas.width,canvas.height); context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      const image = canvas.toDataURL('image/jpeg',.82);
+      if(image.length>2800000)throw new Error('图片仍然过大，请裁剪后再试。');
+      const thumb=document.createElement('canvas');thumb.width=80;thumb.height=80;const tc=thumb.getContext('2d');tc.fillStyle='#fff';tc.fillRect(0,0,80,80);
+      const ratio=Math.min(80/canvas.width,80/canvas.height);tc.drawImage(canvas,(80-canvas.width*ratio)/2,(80-canvas.height*ratio)/2,canvas.width*ratio,canvas.height*ratio);
+      return {image,preview:thumb.toDataURL('image/jpeg',.8)};
+    } finally {bitmap.close?.();if(objectUrl)URL.revokeObjectURL(objectUrl);}
+  }
+  async function referenceAction(work, message) {
+    if(pending)return;
+    pending=true;
+    const controls=[...document.querySelectorAll('button,input:not(#chatInput),select')].map(element=>({element,disabled:element.disabled}));
+    controls.forEach(({element})=>element.disabled=true);sendButton.disabled=true;stream.setAttribute('aria-busy','true');showStatus(message);
+    let changed=false;
+    try {changed=await work();if(changed)showStatus('');}
+    catch(error){showStatus(error.name==='AbortError'?'参考图处理超时，已有对话和礼物已保留，可以稍后重试。':error.message||'参考图处理失败，请稍后重试。');}
+    finally {pending=false;controls.forEach(({element,disabled})=>element.disabled=disabled);sendButton.disabled=false;stream.setAttribute('aria-busy','false');if(changed){persist();render();stream.scrollTop=stream.scrollHeight;loadVisibleMedia();}updateReference();}
+  }
+  referenceButton.onclick = () => {if(!pending&&config?.visionEnabled)referenceInput.click();};
+  referenceInput.onchange = async () => {
+    const file=referenceInput.files[0];if(!file)return;
+    await referenceAction(async()=>{
+      const prepared=await compactImage(file);
+      const result=await fetchJson('/api/reference/analyze',{method:'POST',body:JSON.stringify({image:prepared.image})});
+      if(typeof result.id!=='string'||typeof result.description!=='string')throw new Error('参考图回复异常，请重试。');
+      if(session.reference)fetchJson(`/api/reference/${encodeURIComponent(session.reference.id)}`,{method:'DELETE'}).catch(()=>{});
+      if(session.turn)session.turn.sources=[];
+      session.reference={id:result.id,description:result.description,cues:result.cues,canRank:Boolean(result.canRank),expiresAt:result.expiresAt};referencePreview=prepared.preview;
+      session.messages=[...session.messages,{role:'user',text:'添加了一张物品参考图。'},{role:'assistant',text:`参考图里可以看到：${result.description}\n你更想借鉴它的颜色、造型，还是整体风格？`}].slice(-40);
+      return true;
+    },'正在看这张参考图…');referenceInput.value='';
+  };
+  referenceBar.onclick = event => {
+    if(pending)return;
+    if(event.target.closest('[data-reference-remove]')){
+      const id=session.reference?.id;session.reference=null;referencePreview='';if(session.state?.decision)delete session.state.decision.visualReference;persist();updateReference();
+      if(id)fetchJson(`/api/reference/${encodeURIComponent(id)}`,{method:'DELETE'}).catch(()=>{});
+    }
+    if(event.target.closest('[data-reference-rank]'))referenceAction(async()=>{
+      const current=session.turn.candidates;const ids=current.map(item=>item.id);
+      const result=await fetchJson('/api/reference/rank',{method:'POST',body:JSON.stringify({referenceId:session.reference.id,ids})},45000);
+      if(!Array.isArray(result.orderedIds)||result.orderedIds.length!==ids.length||new Set(result.orderedIds).size!==ids.length||result.orderedIds.some(id=>!ids.includes(id)))throw new Error('排序结果异常，原有礼物已保留。');
+      const byId=new Map(current.map(item=>[item.id,item]));session.turn.candidates=result.orderedIds.map(id=>byId.get(id));session.state.decision.currentCandidates=result.orderedIds;return true;
+    },'正在按参考图调整这一批礼物的顺序…');
+  };
 
   function renderCandidate(candidate, index) {
     const id = escape(candidate.id);
@@ -313,6 +386,10 @@
       prompt.textContent = turn.question.text;
       stream.append(prompt);
     }
+    if (turn?.sources?.length) {
+      const sources=document.createElement('nav');sources.className='agent-web-sources';sources.setAttribute('aria-label','本轮搜索来源');
+      sources.innerHTML='<span>本轮搜索来源</span>'+turn.sources.filter(item=>safeUrl(item.url)).map(item=>`<a href="${escape(safeUrl(item.url))}" target="_blank" rel="noopener noreferrer">${escape(item.title || '查看来源')}</a>`).join('');stream.append(sources);
+    }
     if (turn) {
       const active = document.createElement('div');
       active.className = 'agent-current';
@@ -329,6 +406,7 @@
     }
     document.getElementById('quickPrompts').replaceChildren();
     disposeDeck = installDeck();
+    updateReference();
     for (const card of stream.querySelectorAll('[data-product]')) {
       const saved = media.get(card.dataset.product);
       if (saved) showMedia(card, saved);
@@ -351,14 +429,15 @@
     stream.scrollTop = stream.scrollHeight;
     let committed = false;
     try {
-      const result = await fetchJson(attempt.url, { method: attempt.method, body: JSON.stringify({ ...attempt.payload, state: attempt.snapshot.state }) }, config?.assistantProvider === 'mcp' ? 125000 : 65000);
+      const result = await fetchJson(attempt.url, { method: attempt.method, body: JSON.stringify({ ...attempt.payload, state: attempt.snapshot.state, referenceId: attempt.snapshot.reference?.id }) }, config?.assistantProvider === 'mcp' ? 125000 : config?.imageSearchEnabled ? 95000 : 65000);
       if (!result.state || !Array.isArray(result.profile) || !Array.isArray(result.candidates) || typeof result.reply !== 'string') throw new Error('回复格式异常，记录已保留，请重试。');
       const { state, ...turn } = result;
-      session = { state, turn, messages: [...attempt.snapshot.messages, { role: 'user', text: attempt.display }, { role: 'assistant', text: result.reply }].slice(-40) };
+      session = { state, turn, reference: result.referenceExpired ? null : attempt.snapshot.reference || null, messages: [...attempt.snapshot.messages, { role: 'user', text: attempt.display }, { role: 'assistant', text: result.reply }].slice(-40) };
       committed = true;
       if (input.value === attempt.inputValue) input.value = '';
       persist();
-      if (result.notice) showStatus(result.notice, true);
+      if (result.referenceExpired) referencePreview='';
+      if (result.notice) showStatus(result.notice, result.modelStatus === 'error');
     } catch (error) {
       showStatus(error.name === 'AbortError' ? '等待超时，输入和已有记录都已保留，可以重试。' : error.message || '连接失败，输入和已有记录都已保留。', true);
     } finally {
@@ -392,7 +471,7 @@
     mediaInFlight.add(id);
     card.dataset.mediaPending = 'true';
     try {
-      const result = await fetchJson('/api/product/media', { method: 'POST', body: JSON.stringify({ id, productUrl }) }, 35000);
+      const result = await fetchJson('/api/product/media', { method: 'POST', body: JSON.stringify({ id, productUrl }) }, 65000);
       const item = result.items?.find(entry => entry.productId === id);
       if (!item) throw new Error('empty_media');
       media.set(id, item);
@@ -483,11 +562,12 @@
   input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); sendText(); } });
   document.getElementById('newChatBtn').onclick = () => {
     if (pending) return;
-    session = { state: null, turn: null, messages: [] }; media.clear(); mediaRequested.clear(); lastAttempt = null; input.value = ''; persist(); showStatus(''); render();
+    if(session.reference)fetchJson(`/api/reference/${encodeURIComponent(session.reference.id)}`,{method:'DELETE'}).catch(()=>{});
+    session = { state: null, turn: null, messages: [], reference: null }; referencePreview=''; media.clear(); mediaRequested.clear(); lastAttempt = null; input.value = ''; persist(); showStatus(''); render();
   };
   const serviceButton = document.getElementById('openApiBtn');
   serviceButton.textContent = '连接服务中';
-  serviceButton.onclick = () => showStatus(config ? `${config.llmEnabled ? '在线模型已配置，实际调用状态随每轮回复更新。' : '当前使用本地规则推荐。'}${config.firecrawlEnabled ? '商品图片服务已配置。' : '商品图片服务尚未配置。'}` : '服务连接失败，可以刷新页面重试。');
+  serviceButton.onclick = () => showStatus(config ? `${config.llmEnabled ? '在线模型已配置，实际调用状态随每轮回复更新。' : '当前使用本地规则推荐。'}${config.imageSearchEnabled || config.firecrawlEnabled ? '可自动查找商品图片。' : '可以提供公开商品链接，核验商品图片。'}` : '服务连接失败，可以刷新页面重试。');
   document.querySelector('.recipient-bar-wrap').remove();
   for (const id of ['apiModal', 'newRecipientModal', 'drawerBackdrop', 'profileDrawer']) document.getElementById(id)?.remove();
   function resize() { document.body.style.setProperty('--app-height', `${window.visualViewport?.height || window.innerHeight}px`); }
