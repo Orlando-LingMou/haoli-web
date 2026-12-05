@@ -160,13 +160,7 @@
       box-shadow: var(--shadow-soft);
       animation: fadeUp 0.35s ease;
     }
-    .welcome-kicker {
-      display: inline-block; padding: 5px 14px; border-radius: var(--radius-pill);
-      font-size: 12.5px; font-weight: 700; letter-spacing: 0.05em;
-      color: var(--accent-coral-deep); background: #FDE6DD; margin-bottom: 14px;
-    }
-    .welcome-hero h1 { font-size: 30px; font-weight: 700; color: var(--ink-primary); margin-bottom: 10px; line-height: 1.32; letter-spacing: -0.01em; }
-    .welcome-hero p { font-size: 15px; font-weight: 500; color: var(--ink-secondary); max-width: 520px; margin: 0 auto 24px; line-height: 1.7; }
+    .welcome-hero h1 { font-size: 30px; font-weight: 700; color: var(--ink-primary); margin-bottom: 22px; line-height: 1.32; letter-spacing: -0.01em; }
     .starter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; text-align: left; }
     .starter-card {
       display: flex; flex-direction: column; gap: 8px;
@@ -618,7 +612,6 @@
     <div class="brand-group">
       <div class="brand-monogram">礼</div>
       <span class="brand-title">礼知</span>
-      <span class="brand-sub">LiZhi Concierge</span>
     </div>
     <div class="top-tools">
       <button class="tool-btn" id="newChatBtn" type="button">新对话</button>
@@ -1893,9 +1886,7 @@
       state.hasStarted = false; state.draftReq = null; state.lockedGift = null;
       chatStream.innerHTML = `
         <div class="welcome-hero">
-          <div class="welcome-kicker">LiZhi Editorial Gift Concierge</div>
           <h1>想给谁挑一份恰到好处的礼？</h1>
-          <p>直接说出你的想法，其余交给我拆解环境、分寸与避雷，再为你呈上可实时微调的精选礼卡。</p>
           <div class="starter-grid">
             ${STARTERS.map(s => `
               <div class="starter-card" onclick="launchWithPrompt('${escapeQuotes(s.text)}')">
