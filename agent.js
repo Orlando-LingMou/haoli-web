@@ -53,15 +53,12 @@
       const codex = `[mcp_servers.haoli]\nurl = "${mcp}"\nbearer_token_env_var = "HAOLI_API_KEY"\nstartup_timeout_sec = 60\ntool_timeout_sec = 150`;
       const curl = `curl '${api}/chat' \\\n  -H "Authorization: Bearer $HAOLI_API_KEY" \\\n  -H 'Content-Type: application/json' \\\n  -d '{"text":"给妈妈过生日，预算500，不着急，不要厨房用品"}'`;
       integrationDialog.innerHTML = `<header><h2 id="integrationTitle">接入 HaoLi</h2><button type="button" class="agent-option" data-close-integration aria-label="关闭接入说明">关闭</button></header>
-        <p class="integration-status">${metadata.enabled ? 'MCP 与 API 接入已启用。' : '在 Render 设置 HAOLI_API_KEY 后启用 MCP 与 API 接入。'}</p>
+        <p class="integration-status">${metadata.enabled ? 'MCP 与 API 接入已启用。' : '软件接入暂未开放，选礼功能仍可正常使用。'}</p>
         <section><h3>让 Codex 等软件调用 HaoLi</h3><p>将下面配置加入 Codex 的 config.toml，并在客户端环境中配置 HAOLI_API_KEY。</p>
           ${connectionSnippet('Codex MCP 配置', codex)}<p class="integration-muted">兼容支持 Streamable HTTP 和 Bearer 授权的 MCP 客户端。继续对话时，软件需传回上次结果中的 state。</p>
           <ul>${(metadata.tools || []).map(tool => `<li><code>${escape(tool.name)}</code></li>`).join('')}</ul></section>
-        <section><h3>HTTP API 接入</h3><p>接口运行在 Render，调用端使用 Bearer 凭据。</p>${connectionSnippet('请求示例', curl)}
-          <a href="${escape(api)}/openapi.json" target="_blank" rel="noopener noreferrer">查看 OpenAPI 接口说明</a></section>
-        <section><h3>让 HaoLi 调用外部助手</h3><p>当前${metadata.assistant?.configured ? '已配置' : '尚未配置'}${metadata.assistant?.provider === 'mcp' ? '外部 MCP 助手' : '模型 API'}。</p>
-          <p>在 Render 设置 LLM_PROVIDER。选择 api 可接入 Chat Completions 或 Responses API，选择 mcp 可调用可达的助手 MCP 服务。服务地址和密钥通过服务端环境变量配置。</p>
-          <p class="integration-muted">Codex 软件作为被调用方时，需要提供可从 Render 访问的 Streamable HTTP MCP 服务。</p></section>`;
+        <section><h3>HTTP API 接入</h3><p>通过 HTTPS 调用 HaoLi，使用接入凭据完成验证。</p>${connectionSnippet('请求示例', curl)}
+          <a href="${escape(api)}/openapi.json" target="_blank" rel="noopener noreferrer">查看 OpenAPI 接口说明</a></section>`;
     } catch {
       integrationDialog.querySelector('[role=status]').textContent = '暂时无法读取接入状态，请关闭后重试。';
     }
