@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>礼知 LiZhi — 懂人情、懂环境、拒俗套的对话原生送礼助手</title>
+  <style>
+    :root {
+      --bg-page: #F6F3EE; --bg-surface: #FFFFFF; --bg-subtle: #FBF9F6; --bg-warm: #F3ECE3;
+      --text-primary: #1F2421; --text-secondary: #5A605C; --text-muted: #8A908C;
+      --accent: #B84A27; --accent-hover: #9C3C1D; --accent-soft: #FBECE7;
+      --green: #246A56; --green-soft: #E6F3EE; --amber: #A66A0A; --amber-soft: #FDF3DF;
+      --purple: #5B3E96; --purple-soft: #F1ECFA; --red: #B42318; --red-soft: #FEECEB;
+      --border: #E6DFD5; --border-strong: #D6CBBF;
+      --shadow-sm: 0 2px 8px rgba(31, 36, 33, 0.04); --shadow-md: 0 8px 24px rgba(31, 36, 33, 0.07);
+      --radius-sm: 8px; --radius-md: 14px; --radius-lg: 18px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-serif: "Songti SC", "Noto Serif SC", Georgia, serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans); background: var(--bg-page); color: var(--text-primary);
+      height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      height: 58px; background: var(--bg-surface); border-bottom: 1px solid var(--border);
+      padding: 0 20px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, #C85A32, #8E2F14);
+      color: #FFF; font-family: var(--font-serif); font-weight: 700; font-size: 17px;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(184, 74, 39, 0.25);
+    }
+    .brand-title { font-weight: 700; font-size: 16px; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); margin-left: 4px; padding-left: 10px; border-left: 1px solid var(--border); }
+    .stage-tracker { display: flex; align-items: center; gap: 5px; }
+    .stage-pill {
+      font-size: 11.5px; padding: 4px 9px; border-radius: 999px; color: var(--text-muted);
+      background: var(--bg-subtle); border: 1px solid var(--border); transition: all 0.2s;
+    }
+    .stage-pill.active { background: var(--accent-soft); color: var(--accent); border-color: #EBC3B4; font-weight: 600; }
+    .stage-pill.done { background: var(--green-soft); color: var(--green); border-color: #BFE0D4; }
+    .stage-arrow { color: var(--border-strong); font-size: 11px; }
+    .top-tools { display: flex; align-items: center; gap: 8px; }
+    .tool-btn {
+      font-size: 12px; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--bg-subtle); color: var(--text-secondary); cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .tool-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .tool-btn.connected { border-color: #A6D8C6; background: var(--green-soft); color: var(--green); font-weight: 600; }
+
+    .workspace { flex: 1; display: grid; grid-template-columns: 320px 1fr; overflow: hidden; }
+    .sidebar { background: var(--bg-subtle); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+    .sidebar-section { padding: 13px 15px; border-bottom: 1px solid var(--border); }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+    .section-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+    .btn-mini {
+      font-size: 11px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border-strong);
+      background: var(--bg-surface); color: var(--text-secondary); cursor: pointer;
+    }
+    .btn-mini:hover { border-color: var(--accent); color: var(--accent); }
+    .recipient-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .recipient-card {
+      padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--bg-surface); cursor: pointer; transition: all 0.2s;
+    }
+    .recipient-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .recipient-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .recipient-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+    .recipient-name { font-weight: 700; font-size: 13px; }
+    .recipient-rel { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: var(--bg-warm); color: var(--text-secondary); }
+    .recipient-card.active .recipient-rel { background: rgba(184, 74, 39, 0.15); color: var(--accent); font-weight: 600; }
+    .recipient-occ { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .memory-scroll { flex: 1; overflow-y: auto; padding: 13px 15px; display: flex; flex-direction: column; gap: 12px; }
+    .memory-block { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 11px 12px; box-shadow: var(--shadow-sm); }
+    .memory-block-title { font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .memory-badge { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 5px; }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .tag-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-size: 11.5px; padding: 3px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px; line-height: 1.3; }
+    .tag-taboo { background: var(--red-soft); color: var(--red); border: 1px solid #F7CFCB; }
+    .tag-owned { background: var(--green-soft); color: var(--green); border: 1px solid #C6E3D8; }
+    .tag-env { background: var(--purple-soft); color: var(--purple); border: 1px solid #D9CEF2; }
+    .tag-note { background: var(--bg-warm); color: var(--text-secondary); border: 1px solid var(--border); width: 100%; justify-content: space-between; }
+    .tag-del { cursor: pointer; opacity: 0.6; font-weight: 700; font-size: 12px; border: none; background: none; color: inherit; }
+    .tag-del:hover { opacity: 1; }
+    .inline-add { display: flex; gap: 6px; margin-top: 8px; }
+    .inline-add input { flex: 1; font-size: 12px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-subtle); outline: none; }
+    .inline-add input:focus { border-color: var(--accent); background: #FFF; }
+    .inline-add button { font-size: 11px; padding: 5px 9px; border-radius: 6px; border: none; background: var(--text-primary); color: #FFF; cursor: pointer; }
+    .inline-add button:hover { background: var(--accent); }
+
+    .chat-shell { display: flex; flex-direction: column; overflow: hidden; background: var(--bg-page); }
+    .chat-stream { flex: 1; overflow-y: auto; padding: 22px 26px 26px; display: flex; flex-direction: column; gap: 16px; scroll-behavior: smooth; }
+
+    /* User-Initiated Welcome Screen */
+    .welcome-hero { margin: auto; max-width: 720px; width: 100%; text-align: center; padding: 28px 16px; animation: fadeUp 0.35s ease; }
+    .welcome-badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+      color: var(--accent); background: var(--accent-soft); border: 1px solid #EBC3B4;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 14px;
+    }
+    .welcome-hero h1 { font-family: var(--font-serif); font-size: 28px; font-weight: 700; margin-bottom: 10px; }
+    .welcome-hero p { font-size: 14px; color: var(--text-secondary); max-width: 560px; margin: 0 auto 24px; }
+    .starter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
+    .starter-card {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 13px 15px; cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow-sm);
+    }
+    .starter-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .starter-tag { font-size: 11px; font-weight: 700; color: var(--purple); margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .starter-text { font-size: 13px; color: var(--text-primary); line-height: 1.45; }
+
+    .msg-row { display: flex; gap: 12px; max-width: 960px; width: 100%; margin: 0 auto; animation: fadeUp 0.25s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .msg-row.user { justify-content: flex-end; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
+    }
+    .avatar.ai { background: linear-gradient(135deg, #C85A32, #8E2F14); color: #FFF; font-family: var(--font-serif); }
+    .msg-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .msg-row.user .msg-content { flex: initial; max-width: 74%; }
+    .bubble { padding: 12px 16px; border-radius: var(--radius-md); font-size: 14px; box-shadow: var(--shadow-sm); }
+    .bubble.ai { background: var(--bg-surface); border: 1px solid var(--border); }
+    .bubble.user { background: var(--text-primary); color: #FFF; border-bottom-right-radius: 4px; }
+
+    .card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px; box-shadow: var(--shadow-md); }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+    .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+    .pill-tag { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--bg-warm); color: var(--text-secondary); }
+
+    /* Requirement Slot-Filling Card */
+    .slot-extracted {
+      background: var(--green-soft); border: 1px solid #C6E3D8; border-radius: var(--radius-sm);
+      padding: 10px 12px; margin-bottom: 12px; font-size: 12.5px; color: #1B5242;
+    }
+    .slot-extracted-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .slot-known-chip { font-size: 11.5px; padding: 2px 8px; border-radius: 6px; background: #FFF; border: 1px solid #B5DCCE; color: var(--green); font-weight: 600; }
+    .clarify-section { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .clarify-row { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .clarify-row.missing { border-color: #E7C697; background: #FFFDF8; }
+    .clarify-q { font-size: 12.5px; font-weight: 700; margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between; }
+    .clarify-badge-miss { font-size: 10.5px; padding: 1px 7px; border-radius: 999px; background: var(--amber-soft); color: var(--amber); }
+    .clarify-badge-ok { font-size: 10.5px; padding: 1px 7px; border-radius: 999px; background: var(--green-soft); color: var(--green); }
+    .opt-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+    .opt-pill {
+      font-size: 12px; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: #FFF; color: var(--text-secondary); cursor: pointer; transition: all 0.15s;
+    }
+    .opt-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .opt-pill.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .opt-pill.selected-purple { border-color: var(--purple); background: var(--purple-soft); color: var(--purple); font-weight: 700; }
+    .clarify-extra-input { width: 100%; font-size: 12.5px; padding: 7px 10px; border-radius: 7px; border: 1px solid var(--border-strong); background: #FFF; outline: none; }
+    .clarify-extra-input:focus { border-color: var(--accent); }
+
+    .rag-trace { background: #F7F5FB; border: 1px solid #DFD6F0; border-radius: var(--radius-md); padding: 10px 14px; font-size: 12px; color: #3D3552; }
+    .rag-trace summary { cursor: pointer; font-weight: 700; display: flex; align-items: center; justify-content: space-between; list-style: none; }
+    .rag-trace summary::-webkit-details-marker { display: none; }
+    .rag-trace-body { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #D3C6EC; display: flex; flex-direction: column; gap: 5px; }
+    .rag-hit { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 5px; background: #FFF; border: 1px solid #D9CEF2; color: var(--purple); margin-right: 5px; margin-bottom: 3px; }
+
+    .card-guardrail { background: linear-gradient(180deg, #FFF8F5 0%, #FFFFFF 100%); border: 1.5px solid #E8B4A2; }
+    .guardrail-banner { display: flex; align-items: center; gap: 8px; color: var(--red); font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+    .guardrail-reasons { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+    .guardrail-item { font-size: 13px; padding: 8px 11px; border-radius: var(--radius-sm); background: var(--red-soft); color: #7A1C15; border-left: 3px solid var(--red); }
+    .guardrail-sim { font-size: 12.5px; color: var(--text-secondary); background: var(--bg-subtle); padding: 9px 12px; border-radius: var(--radius-sm); margin-bottom: 12px; border: 1px solid var(--border); }
+
+    .decision-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .gift-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow-sm); }
+    .gift-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+    .gift-top-tags { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gift-route { font-size: 10.5px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 999px; }
+    .gift-tier { font-size: 10.5px; font-weight: 700; color: var(--purple); background: var(--purple-soft); padding: 2px 7px; border-radius: 6px; }
+    .gift-name { font-size: 14.5px; font-weight: 700; line-height: 1.35; }
+    .gift-sub { font-size: 12px; color: var(--text-secondary); }
+    .meters { display: flex; flex-direction: column; gap: 4px; background: var(--bg-subtle); padding: 8px 10px; border-radius: 8px; }
+    .meter-row { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary); }
+    .meter-label { width: 62px; flex-shrink: 0; }
+    .meter-track { flex: 1; height: 5px; background: #E8E2D9; border-radius: 999px; overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 999px; }
+    .fill-practical { background: var(--green); }
+    .fill-emotion { background: var(--accent); }
+    .fill-unique { background: var(--purple); }
+    .usage-box { font-size: 11.8px; color: var(--text-secondary); background: var(--bg-subtle); padding: 7px 9px; border-radius: 8px; border-left: 2.5px solid var(--border-strong); }
+    .env-fit-box { font-size: 11.5px; color: #3D3552; background: var(--purple-soft); padding: 7px 9px; border-radius: 8px; border: 1px solid #DFD4F5; }
+    .compat-box { font-size: 11.5px; padding: 7px 9px; border-radius: 8px; background: var(--green-soft); color: #1B5242; border: 1px solid #C6E3D8; line-height: 1.4; }
+    .gift-actions { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+    .btn-primary { width: 100%; padding: 8px 12px; border-radius: 8px; border: none; background: var(--accent); color: #FFF; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .feedback-row { display: flex; gap: 5px; }
+    .btn-ghost { flex: 1; padding: 5px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-secondary); font-size: 11px; cursor: pointer; }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .delivery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .delivery-panel { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; }
+    .delivery-panel h4 { font-size: 12.5px; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
+    .delivery-panel p, .delivery-panel li { font-size: 12.5px; color: var(--text-secondary); }
+    .delivery-panel ul { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
+    .greeting-card { background: linear-gradient(135deg, #FFFDF9 0%, #F8F1E7 100%); border: 1px solid #E3D4C0; border-radius: var(--radius-sm); padding: 12px 14px; font-family: var(--font-serif); font-size: 13.5px; color: #3A2E26; line-height: 1.7; margin-top: 6px; }
+    .tone-tabs { display: flex; gap: 5px; }
+    .tone-tab { font-size: 11px; padding: 2px 7px; border-radius: 5px; border: 1px solid var(--border-strong); background: #FFF; cursor: pointer; color: var(--text-secondary); }
+    .tone-tab.active { background: var(--text-primary); color: #FFF; border-color: var(--text-primary); }
+
+    .composer-wrap { background: var(--bg-surface); border-top: 1px solid var(--border); padding: 11px 22px max(15px, env(safe-area-inset-bottom)); flex-shrink: 0; }
+    .composer-inner { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    .quick-prompts { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip { font-size: 12px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--bg-subtle); color: var(--text-secondary); cursor: pointer; }
+    .chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .chip-warn { border-color: #E8B4A2; background: #FFF6F3; color: var(--accent); }
+    .chip-purple { border-color: #D2C3F0; background: var(--purple-soft); color: var(--purple); }
+    .input-bar { display: flex; gap: 10px; align-items: center; background: var(--bg-subtle); border: 1.5px solid var(--border-strong); border-radius: 12px; padding: 6px 8px 6px 14px; }
+    .input-bar:focus-within { border-color: var(--accent); background: #FFF; }
+    .input-bar input { flex: 1; min-width: 0; border: none; background: transparent; font-size: 14px; color: var(--text-primary); outline: none; }
+    .btn-send { padding: 8px 16px; border-radius: 8px; border: none; background: var(--text-primary); color: #FFF; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+    .btn-send:hover { background: var(--accent); }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    #mobileDrawerBtn, .sidebar-header-row { display: none; }
+    .drawer-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(31, 36, 33, 0.42);
+      backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+      z-index: 85; opacity: 0; pointer-events: none; transition: opacity 0.24s ease;
+    }
+    .drawer-backdrop.active { display: block; opacity: 1; pointer-events: auto; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(31, 36, 33, 0.45); display: none; align-items: center; justify-content: center; z-index: 100; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--bg-surface); border-radius: var(--radius-lg); width: 480px; max-width: 92vw; max-height: 86vh; overflow-y: auto; padding: 20px 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); }
+    .modal h3 { font-size: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .form-group { margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+    .form-group input, .form-group select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-strong); font-size: 13px; outline: none; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .kb-item { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; background: var(--bg-subtle); font-size: 12.5px; }
+    .kb-item-head { font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--text-primary); color: #FFF; padding: 9px 16px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 200; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 1380px) { .brand-sub { display: none; } }
+    @media (max-width: 1120px) { .decision-grid, .delivery-grid, .starter-grid { grid-template-columns: 1fr; } .stage-tracker { display: none; } }
+    .brand-title, .stage-pill, .tool-btn { white-space: nowrap; }
+    @media (max-width: 860px) {
+      .brand-sub, .stage-tracker { display: none; }
+      .topbar { height: auto; min-height: 52px; padding: 8px 10px; gap: 6px; }
+      .brand { gap: 6px; flex-shrink: 0; }
+      .brand-mark { width: 28px; height: 28px; font-size: 15px; border-radius: 8px; }
+      .brand-title { font-size: 14px; }
+      .top-tools { gap: 5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      .top-tools::-webkit-scrollbar { display: none; }
+      .tool-btn { min-height: 32px; padding: 4px 8px; font-size: 11.5px; white-space: nowrap; flex-shrink: 0; }
+      #mobileDrawerBtn { display: inline-flex; }
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed; inset: 0 auto 0 0; width: min(86vw, 320px); height: 100%;
+        z-index: 90; box-shadow: 6px 0 28px rgba(31, 36, 33, 0.16);
+        transform: translateX(-100%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .sidebar.drawer-open { transform: translateX(0); }
+      .sidebar-header-row {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 15px; border-bottom: 1px solid var(--border); background: var(--bg-surface);
+      }
+      #closeDrawerBtn {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 32px; height: 32px; border: 1px solid var(--border); background: var(--bg-subtle);
+        border-radius: 8px; cursor: pointer; color: var(--text-secondary); font-size: 15px;
+      }
+      .chat-stream { padding: 14px 12px 18px; gap: 12px; }
+      .msg-row { gap: 8px; }
+      .avatar { width: 28px; height: 28px; font-size: 12px; border-radius: 8px; }
+      .msg-row.user .msg-content { max-width: 88%; }
+      .bubble { padding: 10px 13px; font-size: 13.5px; }
+      .card { padding: 13px 14px; border-radius: 14px; }
+      .composer-wrap { padding: 9px 12px max(12px, env(safe-area-inset-bottom)); }
+      .quick-prompts {
+        flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; padding-bottom: 2px;
+      }
+      .quick-prompts::-webkit-scrollbar { display: none; }
+      .quick-prompts .chip { flex-shrink: 0; }
+      .welcome-hero { padding: 14px 6px; }
+      .welcome-hero h1 { font-size: 22px; }
+      .welcome-hero p { font-size: 13px; margin-bottom: 16px; }
+      .starter-grid, .delivery-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 500px) {
+      #openApiBtn { display: none; }
+      .brand-title { font-size: 13.5px; }
+      .tool-btn { padding: 4px 7px; font-size: 11px; }
+    }
+
+    /* Live Vibe Tuner (灵魂调音台) & Silky Stacked Card Deck */
+    .deck-wrap { width: 100%; max-width: 500px; margin: 2px auto 0; user-select: none; -webkit-user-select: none; }
+    .vibe-tuner {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(248, 244, 238, 0.96));
+      border: 1px solid var(--border); border-radius: 16px; padding: 12px 15px; margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .tuner-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 9px; padding-bottom: 6px; border-bottom: 1px dashed var(--border);
+    }
+    .tuner-title { font-size: 13px; font-weight: 700; color: var(--text-primary); display: inline-flex; align-items: center; gap: 6px; }
+    .tuner-meta { font-size: 11px; color: var(--text-muted); background: var(--bg-warm); padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .tuner-row { margin-top: 8px; }
+    .tuner-row-labels {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; color: var(--text-secondary); margin-bottom: 3px;
+    }
+    .tuner-pill {
+      font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft);
+      padding: 1.5px 8px; border-radius: 999px; min-width: 58px; text-align: center;
+    }
+    .tuner-pill.is-purple { color: var(--purple); background: var(--purple-soft); }
+    .tuner-slider-wrap { position: relative; height: 26px; display: flex; align-items: center; }
+    .tuner-range {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+      background: #E6DFD5; border-radius: 999px; outline: none; margin: 0; cursor: pointer;
+    }
+    .tuner-range::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%;
+      background: #FFF; border: 2.5px solid var(--accent); box-shadow: 0 2px 6px rgba(31,36,33,0.18);
+      cursor: grab; transition: transform 0.12s ease;
+    }
+    .tuner-range::-moz-range-thumb {
+      width: 20px; height: 20px; border-radius: 50%; background: #FFF;
+      border: 2.5px solid var(--accent); box-shadow: 0 2px 6px rgba(31,36,33,0.18); cursor: grab;
+    }
+    .tuner-range.tuner-purple::-webkit-slider-thumb { border-color: var(--purple); }
+    .tuner-range.tuner-purple::-moz-range-thumb { border-color: var(--purple); }
+    .tuner-range:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.14); }
+
+    .deck-stage {
+      position: relative; width: 100%; min-height: 332px; margin: 0 auto 12px;
+      perspective: 1000px; overflow: visible;
+    }
+    .deck-card {
+      position: absolute; inset: 0 0 auto 0; background: var(--bg-surface);
+      border: 1px solid var(--border); border-radius: 18px; padding: 15px 17px 14px;
+      box-shadow: 0 10px 26px -6px rgba(31, 36, 33, 0.11), 0 3px 8px -2px rgba(31, 36, 33, 0.05);
+      transform-origin: 50% 90%;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease, box-shadow 0.28s ease;
+      will-change: transform, opacity; touch-action: pan-y; color: var(--text-primary);
+    }
+    .deck-card.is-top { transform: translate3d(0, 0, 0) scale(1); opacity: 1; z-index: 30; pointer-events: auto; cursor: pointer; }
+    .deck-card.is-top:hover { box-shadow: 0 14px 32px -6px rgba(31, 36, 33, 0.14); border-color: var(--border-strong); }
+    .deck-card.is-second { transform: translate3d(0, 14px, 0) scale(0.955); opacity: 0.92; z-index: 20; pointer-events: none; }
+    .deck-card.is-third { transform: translate3d(0, 26px, 0) scale(0.91); opacity: 0.72; z-index: 10; pointer-events: none; }
+    .deck-card.is-hidden { transform: translate3d(0, 32px, 0) scale(0.87); opacity: 0; z-index: 1; pointer-events: none; }
+    .deck-card.is-flipping {
+      transform: translate3d(42%, -14px, 0) rotate(7deg) scale(0.94); opacity: 0.55; z-index: 35;
+      transition: transform 0.21s cubic-bezier(0.2, 0.85, 0.3, 1), opacity 0.2s ease-out !important;
+    }
+
+    .deck-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .gift-tags-cluster { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .deck-index-badge {
+      font-size: 11px; font-weight: 700; color: var(--text-muted); background: var(--bg-subtle);
+      border: 1px solid var(--border); padding: 2px 8px; border-radius: 999px; flex-shrink: 0;
+    }
+    .deck-card .gift-name { font-size: 16px; font-weight: 800; line-height: 1.35; margin-bottom: 3px; }
+    .deck-card .gift-sub { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .metric-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 10px; margin-bottom: 11px;
+    }
+    .metric-col { display: flex; flex-direction: column; gap: 3px; }
+    .metric-col-head { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-secondary); font-weight: 600; }
+    .metric-bar-bg { width: 100%; height: 4px; background: #E8E2D9; border-radius: 999px; overflow: hidden; }
+    .metric-bar-fill { height: 100%; border-radius: 999px; background: var(--green); transition: width 0.25s ease; }
+    .metric-col:nth-child(2) .metric-bar-fill { background: var(--accent); }
+    .metric-col:nth-child(3) .metric-bar-fill { background: var(--purple); }
+
+    .brief-reasons { display: flex; flex-direction: column; gap: 6px; margin-bottom: 13px; }
+    .brief-reason-row {
+      display: flex; align-items: flex-start; gap: 6px; font-size: 12.5px; line-height: 1.42;
+      color: var(--text-primary); background: var(--bg-subtle); padding: 6px 9px; border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .brief-reason-row.is-compat { background: var(--green-soft); border-color: #C6E3D8; color: #1B5242; }
+    .brief-reason-icon { flex-shrink: 0; font-size: 12.5px; }
+    .brief-reason-text { flex: 1; word-break: break-word; }
+
+    .deck-card .gift-actions { margin-top: 0; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; cursor: default; }
+    .deck-primary-btn {
+      width: 100%; padding: 9px 14px; border-radius: 10px; border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover)); color: #FFF;
+      font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(184, 74, 39, 0.22);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .deck-primary-btn:active { transform: scale(0.985); }
+    .deck-sub-row { display: flex; gap: 6px; }
+    .deck-sub-btn {
+      flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--bg-subtle); color: var(--text-secondary); font-size: 11.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .deck-sub-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .deck-controls { display: flex; flex-direction: column; align-items: center; gap: 7px; margin-top: 2px; }
+    .deck-nav-bar { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px; }
+    .deck-nav-btn {
+      background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 999px;
+      padding: 5px 12px; font-size: 12px; font-weight: 600; color: var(--text-secondary);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .deck-nav-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .deck-dots-cluster { display: flex; align-items: center; gap: 6px; }
+    .deck-dot { width: 7px; height: 7px; border-radius: 999px; background: #D8D0C2; cursor: pointer; transition: all 0.22s ease; }
+    .deck-dot.is-active { width: 20px; background: var(--accent); }
+    .deck-counter { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-left: 4px; }
+    .deck-hint-line { font-size: 11px; color: var(--text-muted); text-align: center; }
+
+    @media (max-width: 480px) {
+      .vibe-tuner { padding: 11px 12px; }
+      .deck-card { padding: 13px 14px 12px; }
+      .deck-card .gift-name { font-size: 15px; }
+      .brief-reason-row { font-size: 12px; padding: 5px 8px; }
+      .deck-nav-btn { padding: 5px 10px; font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">礼</div>
+      <span class="brand-title">礼知 LiZhi</span>
+      <span class="brand-sub">用户开启对话 · 模糊需求拆解 · 拒俗套送礼助手</span>
+    </div>
+    <div class="stage-tracker" id="stageTracker">
+      <div class="stage-pill active" data-stage="1">① 开启对话</div>
+      <span class="stage-arrow">›</span>
+      <div class="stage-pill" data-stage="2">② 拆解与补全模糊点</div>
+      <span class="stage-arrow">›</span>
+      <div class="stage-pill" data-stage="3">③ RAG检索与卡片</div>
+      <span class="stage-arrow">›</span>
+      <div class="stage-pill" data-stage="4">④ 拔草与兼容校验</div>
+      <span class="stage-arrow">›</span>
+      <div class="stage-pill" data-stage="5">⑤ 交付打包</div>
+    </div>
+    <div class="top-tools">
+      <button class="tool-btn" id="mobileDrawerBtn" aria-label="打开记忆库">🧠 记忆</button>
+      <button class="tool-btn" id="newChatBtn">＋ 新对话</button>
+      <button class="tool-btn" id="openKbBtn">📚 知识库 (<span id="kbCount"></span>)</button>
+      <button class="tool-btn" id="openApiBtn">⚡ 本地 RAG</button>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <main class="workspace">
+    <aside class="sidebar" id="sidebarDrawer">
+      <div class="sidebar-header-row">
+        <span class="section-label">关系记忆库</span>
+        <button id="closeDrawerBtn" aria-label="关闭侧边栏">✕</button>
+      </div>
+      <div class="sidebar-section">
+        <div class="section-head">
+          <span class="section-label">关系记忆库（自动关联）</span>
+          <button class="btn-mini" id="openNewModalBtn">+ 建档</button>
+        </div>
+        <div class="recipient-list" id="recipientList"></div>
+      </div>
+      <div class="memory-scroll" id="memoryDetail"></div>
+    </aside>
+
+    <section class="chat-shell">
+      <div class="chat-stream" id="chatStream"></div>
+      <div class="composer-wrap">
+        <div class="composer-inner">
+          <div class="quick-prompts" id="quickPrompts"></div>
+          <div class="input-bar">
+            <input type="text" id="chatInput" placeholder="直接说出你的模糊想法，例如：“想给朋友买个生日礼物”“下周纪念日想送点不俗套的”..." autocomplete="off" />
+            <button class="btn-send" id="sendBtn">发送</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modals -->
+  <div class="modal-backdrop" id="newRecipientModal">
+    <div class="modal">
+      <h3>新建关系记忆档案</h3>
+      <div class="form-group"><label>称呼</label><input id="newName" placeholder="例如：小周 / 客户李总 / 表姐" /></div>
+      <div class="form-group">
+        <label>关系类型</label>
+        <select id="newRelation">
+          <option value="伴侣/对象">伴侣/对象</option>
+          <option value="挚友/朋友">挚友/朋友</option>
+          <option value="父母/长辈">父母/长辈</option>
+          <option value="领导/客户">领导/客户</option>
+        </select>
+      </div>
+      <div class="form-group"><label>避雷项（逗号分隔）</label><input id="newTaboos" placeholder="例如：讨厌网红俗套, 忌甜食, 养猫忌精油" /></div>
+      <div class="form-group"><label>已知已有物品（逗号分隔）</label><input id="newOwned" placeholder="例如：Switch, 戴森吹风机" /></div>
+      <div class="modal-actions">
+        <button class="btn-mini" style="padding:7px 14px;font-size:13px;" onclick="closeModal('newRecipientModal')">取消</button>
+        <button class="btn-send" id="saveRecipientBtn">保存档案</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="kbModal">
+    <div class="modal" style="width:620px;">
+      <h3><span>📚 清洗后送礼知识库（去价格化 · RAG 检索源）</span><button class="btn-mini" onclick="closeModal('kbModal')">关闭</button></h3>
+      <div class="form-group"><input id="kbSearchInput" placeholder="输入关键词测试 RAG 召回（如：小众、南方、领导、拔草、胶片、咖啡）..." oninput="renderKbSearch()" /></div>
+      <div id="kbResults"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal">
+      <h3><span>⚡ 接入真实大模型（可选 · OpenAI 兼容接口）</span><button class="btn-mini" onclick="closeModal('apiModal')">关闭</button></h3>
+      <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;">默认离线运行<strong>本地 RAG + 需求拆解引擎</strong>。填入 API Key 后，每次补全需求后会调用真实大模型结合本地 RAG 与现实环境发散更多独特方案。</p>
+      <div class="form-group"><label>Base URL</label><input id="apiBaseUrl" value="https://api.deepseek.com/v1" /></div>
+      <div class="form-group"><label>Model</label><input id="apiModel" value="deepseek-chat" /></div>
+      <div class="form-group"><label>API Key（仅存当前页面内存）</label><input id="apiKey" type="password" placeholder="sk-..." /></div>
+      <div class="modal-actions">
+        <button class="btn-mini" style="padding:7px 14px;font-size:13px;" onclick="clearApiConfig()">切回本地 RAG</button>
+        <button class="btn-send" onclick="saveApiConfig()">保存并启用</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const RAG_KB = [
+      { id: 'R01', type: 'rule', title: '性价比策略论', tags: ['性价比','情绪价值','实用','硬通货'], summary: '高性价比·实用适合父母/死党/高频日用；低性价比·情绪溢价适合伴侣纪念与独特惊喜；体面硬通货适合见家长与重大还礼。' },
+      { id: 'R02', type: 'rule', title: '体制与职场合规红线', tags: ['领导','公职','合规','老师','客户'], summary: '公职/国企/医疗/金融/公立教师严禁现金、卡券、高价烟酒与黄金，仅限轻礼档清雅心意，避开审批招投标敏感期。' },
+      { id: 'R03', type: 'rule', title: '去俗套原则（对象与挚友）', tags: ['独特','小众','低俗','对象','朋友','女友','闺蜜'], summary: '避开廉价永生花熊、大牌撞款口红/商业香、落灰摆件。高级感来自独立设计师/非遗手作、精准补全已有物、生活环境微痛点或共同体验。' },
+      { id: 'R04', type: 'rule', title: '民俗禁忌与现代化解', tags: ['禁忌','避雷','钟','伞','梨','鞋','仙人球'], summary: '忌钟表、伞、梨、白黄菊、带刺植物、空钱包。亲密关系送鞋/厨刀可象征性收 1 元硬币化解。' },
+      { id: 'R05', type: 'rule', title: '区域气候与空间环境规则', tags: ['南方','北方','湿冷','干冷','小户型','养宠','异地'], summary: '南方湿冷梅雨重暖身防潮；北方干冷暖气重无雾加湿与滋润；小户型严禁占台面大件与落灰摆件；养宠家庭慎选精油香薰。' },
+
+      { id: 'G35', type: 'gift', relations: ['伴侣/对象'], strategies: ['emotional','balanced'], uniqueness: ['niche','art'], regions: ['all','tier1_urban','south_humid','north_dry'], spaces: ['all','small_apt'], tier: '质感档',
+        tags: ['女友','对象','周年','纪念日','表带','苹果表','小众','独特','高级'],
+        name: '独立设计师皮具 · 法式焦糖头层牛皮 Apple Watch 表带', route: '去俗套 · 搭配已有物', sub: '把满大街一样的数码手表变成法式复古首饰，拒绝撞款',
+        practicality: 68, emotion: 96, uniqueScore: 92, usage: '每天抬手看时间、搭风衣毛衣都自带法式松弛感，闺蜜一定会问链接。',
+        envFit: '不挑地域与空间，一线都市通勤约会出片率极高。', compatHint: '精准适配已有 Apple Watch 尺寸与星光/金色表壳，避开香水口红撞款雷区。',
+        spec: '核对 41mm/45mm 尺寸，选星光金表扣＋法式鞍具缝线。', sellerNote: '纪念日送对象！请配齐丝带硬盒与手提袋，去除所有价格标签。',
+        greetings: { warm: '谢谢你把这一年的每一天都变得闪闪发光，以后的分分秒秒，我也想陪你一起度过。', formal: '相伴一载，满心欢喜。愿这枚小小的配饰伴你走过更多温柔时光。', casual: '纪念日快乐呀！以后抬手看时间的时候，顺便想我一下下～' },
+        timing: '晚餐甜品上来时递出小盒，亲手帮 TA 换上表带。' },
+
+      { id: 'G39U', type: 'gift', relations: ['伴侣/对象','挚友/朋友'], strategies: ['emotional','balanced'], uniqueness: ['art','niche'], regions: ['all','tier1_urban','north_dry','south_humid'], spaces: ['small_apt','all'], tier: '质感档',
+        tags: ['女友','男友','对象','朋友','独特','复古','胶片','仪式感','回忆','小众'],
+        name: '半格复古胶片机（柯达 Ektar H35N）＋ 定制冲扫券 ＋ 空白相册', route: '慢浪漫 · 共同创造回忆', sub: '比千篇一律的拍立得更文艺独特，一卷胶片拍 72 张双人拼格故事',
+        practicality: 64, emotion: 97, uniqueScore: 96, usage: '纪念日或周末出游一人拍一半，等待冲洗出来的过程本身就是延续的惊喜。',
+        envFit: '轻便如口袋玩具，不占小户型空间，异地重逢与城市漫步极佳。', compatHint: '与手机/微单形成“慢影像”情绪互补，零撞礼风险。',
+        spec: '选鼠尾草绿/奶油白配色，提前配好 2 卷 400 度彩色负片＋电池。', sellerNote: '主机与胶卷请合装进同一礼盒，去除价签。',
+        greetings: { warm: '这卷胶片可以拍 72 张，我想和你一起慢慢把接下来的春夏秋冬装进去，等冲洗出来一起拆盲盒。', formal: '愿我们把每一个平凡又珍贵的瞬间，都认真定格在光影里。', casual: '以后出门玩不许只用手机啦，这卷胶片归我们一人拍一半！' },
+        timing: '提前装好电池和第一卷胶片，见面就拍下第一张合影。' },
+
+      { id: 'G52U', type: 'gift', relations: ['伴侣/对象','挚友/朋友'], strategies: ['emotional'], uniqueness: ['art'], regions: ['tier1_urban','south_humid','north_dry','all'], spaces: ['small_apt','all'], tier: '质感档',
+        tags: ['闺蜜','女友','对象','朋友','独特','小众','体验','手作','陶艺','银戒','不落灰'],
+        name: '城市小众手作体验券（双人金工银戒 / 陶艺拉坯 / 爵士 Live）', route: '极致独特 · 零落灰记忆', sub: '什么都不缺的人最怕收无用实物，送一段独一无二且能带走作品的共同经历',
+        practicality: 55, emotion: 98, uniqueScore: 98, usage: '约一个周末下午一起去独立工作室敲一枚银戒或拉一只杯子，边做边聊。',
+        envFit: '一二线城市选择丰富，完全不占租房空间，彻底告别低俗敷衍感。', compatHint: '零重复、零尺码雷区；把预约凭证装进硫酸纸信封＋火漆印章递出最有仪式感。',
+        spec: '筛选口碑独立工作室，确认成品刻字与邮寄时间。', sellerNote: '建议自制一张手写实体邀请函作为礼物递出。',
+        greetings: { warm: '总觉得什么现成商品都配不上你的特别，不如这个周末我把时间空出来，陪你亲手做一件全世界只有一件的东西。', casual: '别宅家啦！周末工坊已经订好位子，带上人来就行～', formal: '愿这段共同创造的时光，成为我们长久珍藏的记忆。' },
+        timing: '提前一周确认对方周末档期，把实体手写邀请函递出。' },
+
+      { id: 'G36U', type: 'gift', relations: ['伴侣/对象','挚友/朋友'], strategies: ['emotional'], uniqueness: ['art','niche'], regions: ['all','tier1_urban','south_humid'], spaces: ['small_apt','all'], tier: '质感档',
+        tags: ['女友','对象','闺蜜','独特','小众','香氛','东方','木质','不俗套'],
+        name: '小众沙龙东方调固态香膏 / 定制记忆气味体验', route: '极致去俗套 · 嗅觉记忆', sub: '避开满大街撞香的商业爆款，送一缕只属于 TA 的冷门木质茶香',
+        practicality: 70, emotion: 95, uniqueScore: 95, usage: '装在黄铜/陶瓷随身盒里，通勤补香低调克制，或预约调香工坊定制命名专属香。',
+        envFit: '南方湿热季比浓烈酒精香水更清爽克制；小巧不占地，出差可随身登机。', compatHint: '与已有花果商业香形成昼夜互补；若家有宠物请先核查成分避开精油刺激。',
+        spec: '选雪松/焚香/雨后青苔等木质茶调，配复古黄铜/陶瓷香膏盒。', sellerNote: '请附带定制署名标签，去除价格单。',
+        greetings: { warm: '不想送你满大街都能闻到的味道，这缕安静的木质香气，像极了和你在一起时让我安心的感觉。', formal: '愿这缕独特的香气，替我收藏独一无二的记忆。', casual: '以后这抹专属味道就只属于你啦，绝不和别人撞香～' },
+        timing: '搭配手写一张“为什么这个味道像你”的小卡片。' },
+
+      { id: 'G45', type: 'gift', relations: ['挚友/朋友','伴侣/对象'], strategies: ['practical','balanced'], uniqueness: ['niche'], regions: ['all','tier1_urban','south_humid','north_dry'], spaces: ['small_apt','all'], tier: '质感档',
+        tags: ['朋友','死党','咖啡','磨豆机','小户型','乔迁','补全','实用','手冲'],
+        name: '泰摩 / 1Zpresso 掌心便携磨豆机 ＋ 独立烘焙单品豆体验装', route: '精准补全 · 小户型神物', sub: '占地不到一个马克杯大小，彻底补齐手冲玩家的最后一块拼图',
+        practicality: 96, emotion: 86, uniqueScore: 84, usage: '周末打游戏或开工前花 30 秒现磨手冲，告别咖啡粉氧化不香的痛点。',
+        envFit: '极度适配 50㎡ 独居小户型迷你台面，收纳进抽屉零负担。', compatHint: '若已有手冲壶但缺磨豆机属于 100% 精准补缺；严禁给手冲党送笨重全自动咖啡机。',
+        spec: '选高精度 CNC 金属磨芯，配两包 100g 近期新鲜烘焙单品豆。', sellerNote: '外箱干净结实即可，附豆子烘焙日期标签。',
+        greetings: { casual: '乔迁大喜！看你那套手冲壶一直缺个好搭档，以后周末来蹭游戏顺便蹭现磨咖啡哈～', warm: '恭喜住进新家！挑了个不占地方但能把每天早咖幸福感拉满的小家伙！', formal: '贺乔迁之喜，愿新居常伴咖啡浓香与自在时光！' },
+        timing: '去新家温居吃饭时连同新鲜咖啡豆一起拎过去，当场开磨。' },
+
+      { id: 'G49U', type: 'gift', relations: ['挚友/朋友','伴侣/对象'], strategies: ['emotional'], uniqueness: ['art','niche'], regions: ['all','tier1_urban','south_humid','north_dry'], spaces: ['small_apt','all'], tier: '质感档',
+        tags: ['朋友','死党','对象','小众','独特','音箱','黑胶','爵士','独居','氛围','乔迁'],
+        name: '独立设计复古桌面蓝牙音箱 / 迷你黑胶风格摆件音响', route: '去俗套 · 小空间灵魂', sub: '拒绝烂大街的落灰摆件，把 50㎡ 小屋变成深夜爵士酒馆/咖啡馆',
+        practicality: 76, emotion: 94, uniqueScore: 91, usage: '晚上做饭、冲咖啡、朋友小聚时放一首老歌，声音与颜值同时拉满独居幸福感。',
+        envFit: '手掌大小不占桌面，极度适配城市租房党与小户型乔迁。', compatHint: '与桌面台灯、咖啡角天然适配；无尺码、无忌口、无重复冲突风险。',
+        spec: '选胡桃木/哑光墨绿/金属复古拨杆款，支持蓝牙 5.3。', sellerNote: '配完整礼盒，去除价格标签。',
+        greetings: { casual: '乔迁大喜！以后你这小屋就是咱圈子最有格调的深夜据点了～', warm: '恭喜拥有自己的小宇宙，希望好音乐和松弛感常伴新家！', formal: '恭贺乔迁，愿新居常有余音绕梁！' },
+        timing: '温居或聚会现场连上蓝牙放一首共同喜欢的歌。' },
+
+      { id: 'G46', type: 'gift', relations: ['挚友/朋友','伴侣/对象'], strategies: ['practical','balanced'], uniqueness: ['niche'], regions: ['all','tier1_urban','north_dry','south_humid'], spaces: ['small_apt','all'], tier: '轻礼档',
+        tags: ['死党','男友','游戏','PS5','Switch','屏幕挂灯','收纳','实用','补全'],
+        name: '无反光屏幕挂灯 / 胡桃木双主机手柄立式充电底座', route: '游戏角升级 · 零占地补全', sub: '不占一厘米桌面空间，让凌乱游戏角瞬间清爽且护眼沉浸',
+        practicality: 93, emotion: 85, uniqueScore: 82, usage: '晚上关灯打游戏不伤眼，手柄随手一放即充电，强迫症极度舒适。',
+        envFit: '小户型书桌/电视柜空间救星，挂在屏幕顶部零占地。', compatHint: '精准适配已有的 PS5 / Switch 主机，不与现有桌面台灯抢空间。',
+        spec: '选非对称光路无反光挂灯，或带过充保护的胡桃木双充底座。', sellerNote: '检查配件齐全，去除价格标签。',
+        greetings: { casual: '拯救一下你那总找不着充电线的手柄，以后晚上开黑记得留我一个位～', warm: '给你的热爱升个级，祝每天下班都能痛快放松！', formal: '一点实用小装备，愿闲暇时光尽兴舒心！' },
+        timing: '温居或聚会时带去，5 分钟帮他装好试效果。' },
+
+      { id: 'G01', type: 'gift', relations: ['领导/客户'], strategies: ['balanced','practical'], uniqueness: ['safe','niche'], regions: ['all','north_dry','south_humid','tier1_urban'], spaces: ['office','all'], tier: '质感档',
+        tags: ['领导','客户','茶','办公','品茗杯','景德镇','体面','合规'],
+        name: '景德镇名家手作 · 青釉单人公道品茗杯（素雅木盒）', route: '搭配已有茶 · 清雅合规', sub: '有工艺审美背书而不显张扬，办公桌独享的高频雅器',
+        practicality: 84, emotion: 78, uniqueScore: 76, usage: '开会间隙在办公桌直接泡茶，每天拿在手里都顺手且显品位。',
+        envFit: '适配独立办公室/工位；北方暖气房喝热茶解燥，南方湿冷天暖手。', compatHint: '若领导已收到大量茶叶礼盒，送茶杯既避重又完美搭配，完全无合规施压感。',
+        spec: '选 180–220ml 单人趁手容量、影青或汝窑开片釉色，附素雅桐木盒。', sellerNote: '职场赠礼，务必去除一切价格标签与宣传单，配原装素雅礼袋。',
+        greetings: { formal: 'X总您好，节令将至。平日承蒙指点，特意寻了一只雅致的单人品茗杯，配您常喝的好茶正合适，祝安康顺遂！', warm: 'X总，希望这只趁手的小杯子能陪您在忙碌间隙慢下来喝口热茶。', casual: 'X总过节好！挑了个不占地但挺衬书桌气质的小杯子，配您那盒好茶刚刚好～' },
+        timing: '节前 3–5 天下班前顺手递上，轻描淡写说“看到很配您的茶”。' },
+
+      { id: 'G03', type: 'gift', relations: ['领导/客户'], strategies: ['emotional','balanced'], uniqueness: ['niche','art'], regions: ['all','tier1_urban','north_dry'], spaces: ['office','all'], tier: '质感档',
+        tags: ['领导','客户','小众','非遗','大漆','螺钿','文创','镇纸','独特','合规'],
+        name: '非遗大漆螺钿 / 博物馆联名 · 案头镇纸与黄铜书签礼盒', route: '小众非遗 · 文化格调', sub: '跳出千篇一律的烟酒茶，用东方工艺审美拉开档次',
+        practicality: 56, emotion: 92, uniqueScore: 93, usage: '压文件、夹书页或陈设案头，自带沉稳文化气场与谈资。',
+        envFit: '极度适配高合规要求的公职/学者/高管办公环境，可光明正大摆放。', compatHint: '与万宝龙钢笔等商务文房天然兼容，零忌口、零尺码、零合规风险。',
+        spec: '选深玄色大漆配细密天然螺钿光泽款，附工艺说明折页。', sellerNote: '检查盒面无压痕，绝对不要放价格单或发票在箱内。',
+        greetings: { formal: 'X总您好，寻得一件非遗工艺案头小物，觉与您沉稳气度甚合，敬贺佳节顺遂！', warm: 'X总，偶然看到这件非遗手作觉得特别有韵味，想来很衬您的书桌！', casual: 'X总过节好！淘了件挺有意思的非遗小物件，给您的书桌添点雅致～' },
+        timing: '项目阶段性收尾或节前一周私下递送。' },
+
+      { id: 'G17', type: 'gift', relations: ['父母/长辈'], strategies: ['practical','balanced'], uniqueness: ['safe'], regions: ['south_humid','north_dry','hometown','all'], spaces: ['family_home','all'], tier: '质感档',
+        tags: ['父母','妈妈','老妈','长辈','泡脚','足浴盆','南方','湿冷','实用','物理按键'],
+        name: '大字体物理按键 · 恒温免弯腰折叠足浴盆（带万向轮与排水管）', route: '零门槛实用 · 区域刚需', sub: '插电按一下就恒温，绝不用连手机 App，长辈真正天天用',
+        practicality: 98, emotion: 82, uniqueScore: 68, usage: '晚上散步或跳完广场舞回家，推到沙发边按一个大字按键就能恒温泡脚。',
+        envFit: '南方湿冷无暖气地区冬季刚需；可折叠设计不占老房子卫生间空间。', compatHint: '零智能 App 学习成本；糖尿病足部感觉异常者慎用高温。',
+        spec: '必选底部排水管＋万向轮＋超大中文物理按键款（严禁触屏或小程序遥控款）。', sellerNote: '送给长辈的礼物，千万不要在箱内放任何价格清单或发票！',
+        greetings: { warm: '妈，平时看您晚上腿脚容易凉，这个按一下就恒温，倒水也不用弯腰，天凉了每天舒舒服服泡泡脚。', casual: '老妈生日快乐！托朋友活动拿的实惠好货，您可别心疼钱，每天用起来！', formal: '祝您身体健康、岁岁暖意相伴！' },
+        timing: '提前帮她拆箱试好水温和排水，淡化价格消除心疼顾虑。' },
+
+      { id: 'G18', type: 'gift', relations: ['父母/长辈'], strategies: ['practical'], uniqueness: ['safe','niche'], regions: ['south_humid','hometown','all'], spaces: ['family_home','all'], tier: '轻礼档',
+        tags: ['父母','妈妈','老妈','保暖','披肩','冷','南方','湿冷','实用'],
+        name: '石墨烯 3 秒速热 · 可机洗护肩护背电热披肩', route: '精准解痛点 · 南方暖身', sub: '比传统电热毯安全灵活，看电视刷平板往肩上一披立刻暖背',
+        practicality: 95, emotion: 84, uniqueScore: 76, usage: '晚上窝沙发看电视或刷平板时披在肩背上，三档大字拨钮一推就热。',
+        envFit: '专为南方无集中供暖的湿冷客厅打造，解决长辈舍不得开大空调的习惯。', compatHint: '2 小时自动断电安全省心，完美配合晚间追剧场景。',
+        spec: '选温暖驼色/深藕粉耐脏色、支持拆线直接机洗、带过热断电保护。', sellerNote: '送长辈用，请去除一切价签和金额单据。',
+        greetings: { warm: '听您说晚上看电视肩背发凉，这个披着软乎乎的还特别安全，还能直接机洗。', casual: '以后窝沙发披上这个，比抱热水袋省事多了，放心用一点不费电～', formal: '愿这份暖意常伴左右，身安体健！' },
+        timing: '当晚亲手帮她披上试温度，3 秒教会拨钮开关。' },
+
+      { id: 'G24', type: 'gift', relations: ['父母/长辈'], strategies: ['emotional','balanced'], uniqueness: ['niche','art'], regions: ['all','hometown','north_dry','south_humid'], spaces: ['family_home','all'], tier: '质感档',
+        tags: ['父母','妈妈','老妈','异地','相框','全家福','情绪价值','独特'],
+        name: '预装 50 张全家福的胡桃木云端电子相框（远程静默更新）', route: '异地情感杀器 · 零操作', sub: '所有设置由你在手机完成，爸妈插电即看，客厅抬头就是你的近况',
+        practicality: 74, emotion: 98, uniqueScore: 90, usage: '平时出去玩拍了好看的照片，手机一点直接同步到老家客厅相框里轮播。',
+        envFit: '异地子女给老家父母的最强情感联结器，完美绕开“不会用智能设备”雷区。', compatHint: '务必在送出前由你先连好网、传满照片再寄/带回。',
+        spec: '选 10 寸胡桃木实体边框高清屏，支持微信远程推图。', sellerNote: '请加固防摔包装，勿放价格单。',
+        greetings: { warm: '里面已经存好了我们这几年的合影，以后我不在身边，拍到好看的风景都会直接出现在客厅陪你们。', casual: '以后不用费劲翻手机找我照片啦，客厅抬头就能看见～', formal: '愿一家人的美好时光常伴眼前，健康喜乐！' },
+        timing: '插电瞬间自动弹出全家福合影，仪式感与泪点最足。' },
+
+      { id: 'G68H', type: 'gift', relations: ['父母/长辈','挚友/朋友','伴侣/对象'], strategies: ['practical'], uniqueness: ['safe','niche'], regions: ['north_dry'], spaces: ['all','small_apt','family_home'], tier: '质感档',
+        tags: ['北方','干冷','暖气','加湿器','无雾','实用','健康','乔迁'],
+        name: '冷蒸发无雾静音加湿器（北方暖气季刚需）', route: '区域气候定向 · 睡眠救星', sub: '北方暖气房半夜干到嗓子痛的终极解药，无白粉不挑水质',
+        practicality: 97, emotion: 78, uniqueScore: 72, usage: '卧室整夜低噪运行，把湿度稳在 45%–55%，醒来不再口干舌燥起静电。',
+        envFit: '专治北方冬季集中供暖极度干燥（南方湿冷地区自动过滤）。', compatHint: '冷蒸发无白粉，对鼻炎、母婴及养宠家庭极其友好。',
+        spec: '选可拆洗水箱＋抗菌滤网＋睡眠低噪档位（严禁老式超声波白雾款）。', sellerNote: '送礼用，请勿放价签。',
+        greetings: { warm: '北方供暖后屋里太干了，放卧室里晚上开着静音又不挑水，醒来嗓子舒服很多。', casual: '北方过冬续命神器安排上，告别静电噼里啪啦！', formal: '冬日干燥，一点贴心实用小家电，祝起居舒心！' },
+        timing: '入冬供暖前后或乔迁新居时送出最应景。' },
+
+      { id: 'G68S', type: 'gift', relations: ['父母/长辈','挚友/朋友','伴侣/对象'], strategies: ['practical'], uniqueness: ['safe','niche'], regions: ['south_humid'], spaces: ['small_apt','family_home','all'], tier: '质感档',
+        tags: ['南方','梅雨','湿冷','烘干','毛巾架','除湿','实用','乔迁'],
+        name: '免打孔恒温电热毛巾架 / 便携折叠衣物烘干机', route: '区域气候定向 · 梅雨季救星', sub: '南方回南天/梅雨季衣服晒不干、毛巾发霉有异味的真实痛点杀手',
+        practicality: 96, emotion: 80, uniqueScore: 80, usage: '阴雨天洗完澡随时有热乎干燥的毛巾，小空间也能快速烘干内衣袜子。',
+        envFit: '专治江浙沪/两广/川渝湿冷与梅雨季；免打孔/折叠款对租房和小户型零破坏。', compatHint: '确认对方家是否已有大型热泵烘干机，避免功能重复。',
+        spec: '租房选免打孔插电款或折叠烘衣机，带定时断电与防烫温控。', sellerNote: '去除价格单，检查配件齐全。',
+        greetings: { warm: '南方梅雨季和冬天毛巾总潮乎乎的，这个插电就能烘干还暖手，小巧不占地。', casual: '回南天续命神器！以后再也不怕袜子内衣晾一周还滴水啦～', formal: '一点应季实用小物，愿新居干爽舒心！' },
+        timing: '入冬湿冷前或春夏梅雨季来临前送出最戳心。' }
+    ];
+
+    const REGION_MAP = {
+      south_humid: { label: '南方湿冷/梅雨', insight: '冬季湿冷无暖气、春夏潮湿；优先暖身防潮、精致雅致、茶饮/红酒。' },
+      north_dry:   { label: '北方干冷/暖气', insight: '冬季暖气极干燥起静电；优先无雾加湿、滋润护发、热茶与实在分量。' },
+      tier1_urban: { label: '一线都市快节奏', insight: '重审美去俗套、情绪松弛感、独立设计与体验，反感土味大礼盒。' },
+      hometown:    { label: '老家县城/传统圈', insight: '重品牌认知度、成双成对、礼数周全与直观实用。' }
+    };
+
+    const SPACE_MAP = {
+      small_apt:   { label: '小户型/租房', insight: '空间寸土寸金，严禁占台面大件与落灰摆件，优先掌心尺寸或体验礼。' },
+      family_home: { label: '家庭自住房', insight: '可承接家居升级、共享健康好物与照顾全家的组合礼。' },
+      office:      { label: '办公室/工位', insight: '兼顾公开体面与合规安全，优先案头雅器、办公减负小物。' }
+    };
+
+    const PROFILES = [
+      { id: 'partner', name: '林晚', relation: '伴侣/对象', alias: ['林晚','女友','女朋友','对象','老婆'], occasion: '恋爱一周年', region: 'tier1_urban', space: 'small_apt',
+        taboos: ['死亡芭比粉/网红永生花熊','纯家务家电（像催做家务）','烂大街商业撞款香'], owned: ['戴森吹风机','祖玛珑蓝风铃','Apple Watch S9（星光色 41mm）'], notes: ['喜欢法式复古与胶片摄影','讨厌被敷衍买大众爆款'] },
+      { id: 'friend', name: '陈默', relation: '挚友/朋友', alias: ['陈默','死党','朋友','兄弟','闺蜜'], occasion: '乔迁新居', region: 'south_humid', space: 'small_apt',
+        taboos: ['落灰招财摆件','占台面大型厨电','客套礼节大礼盒'], owned: ['PS5','Switch','手冲咖啡壶（缺磨豆机）','小米台灯'], notes: ['上海 50㎡ 独居小户型','爱听爵士、打游戏、周末手冲咖啡'] },
+      { id: 'boss', name: '王总', relation: '领导/客户', alias: ['王总','领导','老板','上级','客户'], occasion: '中秋答谢', region: 'north_dry', space: 'office',
+        taboos: ['烟酒（痛风忌口）','显眼奢侈品（合规压力）','无质感杂牌'], owned: ['华为 Mate 60 RS','武夷山大红袍礼盒（去年刚收到）','万宝龙钢笔'], notes: ['北方办公室暖气足、爱泡功夫茶','欣赏沉稳文化设计'] },
+      { id: 'mom', name: '老妈', relation: '父母/长辈', alias: ['老妈','妈妈','母亲','父母','爸妈','长辈'], occasion: '生日', region: 'south_humid', space: 'family_home',
+        taboos: ['需连手机App的复杂智能设备','价格太显眼被念叨','华而不实摆件'], owned: ['华为平板','真丝围巾（去年刚送）','电子血压仪'], notes: ['南方老家无暖气，晚上看电视肩背发凉','跳完广场舞爱泡脚'] }
+    ];
+
+    const STARTERS = [
+      { tag: '💘 对象 · 拒俗套', text: '下周和女朋友一周年，想送个独特不俗套的，别推荐口红香水了' },
+      { tag: '🏠 死党 · 现实环境', text: '大学死党刚搬进上海一个 50㎡ 的小房子，平时爱打游戏喝手冲，乔迁送点啥？' },
+      { tag: '💼 领导 · 模糊试探', text: '中秋想给直属领导表示一下感谢，不知道送什么既体面又不踩合规雷区' },
+      { tag: '🌿 父母 · 气候痛点', text: '老妈过生日，在南方老家总喊晚上冷，想买个她真的会天天用的' }
+    ];
+
+    let state = { activeProfileId: 'partner', stage: 1, hasStarted: false, draftReq: null, lockedGift: null, savedHistory: {}, api: { baseUrl: '', model: '', key: '' } };
+    const chatStream = document.getElementById('chatStream');
+    const recipientList = document.getElementById('recipientList');
+    const memoryDetail = document.getElementById('memoryDetail');
+    const quickPrompts = document.getElementById('quickPrompts');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function getActiveProfile() { return PROFILES.find(p => p.id === state.activeProfileId) || PROFILES[0]; }
+    function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2300); }
+    function setStage(n) {
+      state.stage = n;
+      document.querySelectorAll('.stage-pill').forEach(p => {
+        const s = Number(p.dataset.stage); p.classList.remove('active','done');
+        if (s < n) p.classList.add('done'); else if (s === n) p.classList.add('active');
+      });
+    }
+    function scrollToBottom() { setTimeout(() => { chatStream.scrollTop = chatStream.scrollHeight; }, 40); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function escapeQuotes(str) { return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+    function copyText(text) { if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast('已复制到剪贴板')); else showToast('已复制'); }
+
+    function renderWelcomeScreen() {
+      state.hasStarted = false; state.draftReq = null; state.lockedGift = null; setStage(1);
+      chatStream.innerHTML = `
+        <div class="welcome-hero">
+          <div class="welcome-badge">✨ 对话原生 · 由你开启 · 逐步补全模糊需求</div>
+          <h1>想给谁挑一份恰到好处的礼？</h1>
+          <p>不需要先填复杂表单。直接告诉我你此刻的模糊想法——我会先拆解你已经说清的条件，再针对模糊的地方帮你补全现实环境、分寸与独特度，最后结合个人记忆库精准检索。</p>
+          <div class="starter-grid">
+            ${STARTERS.map(s => `
+              <div class="starter-card" onclick="launchWithPrompt('${escapeQuotes(s.text)}')">
+                <div class="starter-tag"><span>${s.tag}</span><span>点击发起 →</span></div>
+                <div class="starter-text">“${s.text}”</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      renderQuickPrompts();
+    }
+
+    function launchWithPrompt(text) { chatInput.value = text; handleUserSend(); }
+
+    function parseUserRequest(text) {
+      let matchedProfile = null;
+      for (const p of PROFILES) { if (p.alias.some(a => text.includes(a))) { matchedProfile = p; break; } }
+      let relation = matchedProfile ? matchedProfile.relation : null;
+      if (!relation) {
+        if (/女友|女朋友|男友|男朋友|对象|老婆|老公|伴侣/.test(text)) relation = '伴侣/对象';
+        else if (/朋友|死党|闺蜜|兄弟|同学/.test(text)) relation = '挚友/朋友';
+        else if (/领导|老板|上司|客户|总/.test(text)) relation = '领导/客户';
+        else if (/父母|爸|妈|长辈|爷爷|奶奶/.test(text)) relation = '父母/长辈';
+      }
+      const occMatch = text.match(/(一周年|周年|纪念日|生日|乔迁|搬家|中秋|春节|过年|端午|结婚|满月|探病|感谢|拜访)/);
+      const occasion = occMatch ? occMatch[1] : null;
+      let region = null;
+      if (/南方|上海|杭州|广州|深圳|成都|梅雨|湿冷|回南天|老家.*冷/.test(text)) region = 'south_humid';
+      else if (/北方|北京|东北|天津|干燥|暖气/.test(text)) region = 'north_dry';
+      else if (/一线|都市|城市/.test(text)) region = 'tier1_urban';
+      else if (/县城|农村|老家/.test(text)) region = 'hometown';
+      let space = null;
+      if (/小户型|租房|50|小房子|宿舍|独居/.test(text)) space = 'small_apt';
+      else if (/办公室|工位|公司/.test(text)) space = 'office';
+      else if (/家里|客厅|老家/.test(text)) space = 'family_home';
+      let strategy = null;
+      if (/天天用|实用|性价比|痛点|好用/.test(text)) strategy = 'practical';
+      else if (/情绪|浪漫|仪式感|惊喜|纪念/.test(text)) strategy = 'emotional';
+      else if (/体面|合规|得体|稳妥/.test(text)) strategy = 'balanced';
+      let unique = null;
+      if (/独特|不俗|低俗|小众|别推荐口红|不大众|文艺|高级/.test(text)) unique = 'art';
+      else if (/有点品位|质感/.test(text)) unique = 'niche';
+      else if (/稳妥|经典|大众/.test(text)) unique = 'safe';
+      const tabooMatch = text.match(/(别推荐|不要|讨厌|忌)([^，。！？,.]{2,12})/);
+      const inlineTaboo = tabooMatch ? tabooMatch[2] : null;
+      const guardrailHit = /茅台|白酒|扫地机器人|永生花熊|玫瑰熊|暴力熊|招财猫|仙人球|真丝围巾|连App|送.+好吗|行不行|怎么样/.test(text);
+      return { raw: text, matchedProfile, relation, occasion, region, space, strategy, unique, inlineTaboo, guardrailHit };
+    }
+
+    function renderRequirementBuilder(parsed) {
+      setStage(2);
+      if (parsed.matchedProfile) { state.activeProfileId = parsed.matchedProfile.id; renderSidebar(); }
+      const p = parsed.matchedProfile;
+      const rVal = parsed.region || (p ? p.region : 'tier1_urban');
+      const spVal = parsed.space || (p ? p.space : 'small_apt');
+      const relVal = parsed.relation || (p ? p.relation : '伴侣/对象');
+      const stVal = parsed.strategy || (relVal === '伴侣/对象' ? 'emotional' : relVal === '父母/长辈' ? 'practical' : 'balanced');
+      const uVal = parsed.unique || (relVal === '伴侣/对象' || relVal === '挚友/朋友' ? 'art' : 'niche');
+
+      state.draftReq = {
+        raw: parsed.raw, profileId: p ? p.id : state.activeProfileId, relation: relVal,
+        occasion: parsed.occasion || (p ? p.occasion : '日常/节日'),
+        region: rVal, space: spVal, strategy: stVal, unique: uVal,
+        extraConstraint: parsed.inlineTaboo ? `本次避开：${parsed.inlineTaboo}` : ''
+      };
+
+      const reqId = 'req-' + Date.now();
+      const knownChips = [];
+      if (parsed.relation) knownChips.push(`关系：${parsed.relation}`);
+      if (parsed.occasion) knownChips.push(`场合：${parsed.occasion}`);
+      if (parsed.region) knownChips.push(`区域环境：${REGION_MAP[parsed.region].label}`);
+      if (parsed.space) knownChips.push(`空间：${SPACE_MAP[parsed.space].label}`);
+      if (parsed.strategy) knownChips.push(`策略：${parsed.strategy === 'practical' ? '高性价比·实用' : parsed.strategy === 'emotional' ? '情绪价值' : '体面平衡'}`);
+      if (parsed.unique) knownChips.push(`调性：${parsed.unique === 'art' ? '极致独特·拒俗套' : '质感小众'}`);
+      if (parsed.inlineTaboo) knownChips.push(`临时避雷：${parsed.inlineTaboo}`);
+      if (p) knownChips.push(`🧠 已自动关联记忆：${p.name}（${p.taboos.length}避雷 / ${p.owned.length}已有物）`);
+
+      const missingRegion = !parsed.region, missingSpace = !parsed.space, missingStrategy = !parsed.strategy, missingUnique = !parsed.unique;
+      const missCount = [!parsed.relation, missingRegion, missingSpace, missingStrategy, missingUnique].filter(Boolean).length;
+
+      const cardHtml = `
+        <div class="card" id="${reqId}">
+          <div class="card-header">
+            <div class="card-title">🧩 需求拆解与模糊点补全</div>
+            <span class="pill-tag">已识别 ${knownChips.length} 项 · 补齐模糊维度</span>
+          </div>
+          <div class="slot-extracted">
+            <strong>✅ 已从你的原话与记忆库中提取：</strong>
+            <div class="slot-extracted-tags">
+              ${knownChips.length ? knownChips.map(c => `<span class="slot-known-chip">${c}</span>`).join('') : '<span class="slot-known-chip">暂仅收到宽泛意图，请点选下方维度快速补全</span>'}
+            </div>
+          </div>
+          <div class="clarify-section">
+            <div class="clarify-row ${!parsed.relation ? 'missing' : ''}">
+              <div class="clarify-q"><span>1. 送礼对象与关系分寸</span><span class="${!parsed.relation ? 'clarify-badge-miss' : 'clarify-badge-ok'}">${!parsed.relation ? '待明确' : '已识别 · 可微调'}</span></div>
+              <div class="opt-pills">
+                ${['伴侣/对象','挚友/朋友','领导/客户','父母/长辈'].map(rel => `<button class="opt-pill ${relVal === rel ? 'selected' : ''}" onclick="pickDraftSlot('${reqId}','relation','${rel}',this)">${rel}</button>`).join('')}
+              </div>
+            </div>
+            <div class="clarify-row ${missingRegion || missingSpace ? 'missing' : ''}">
+              <div class="clarify-q"><span>2. 现实环境（对方所在区域气候 & 居住/使用空间）</span><span class="${missingRegion || missingSpace ? 'clarify-badge-miss' : 'clarify-badge-ok'}">${missingRegion || missingSpace ? '信息模糊 · 建议点选' : '已识别 · 可微调'}</span></div>
+              <div class="opt-pills" style="margin-bottom:7px;">
+                ${Object.entries(REGION_MAP).map(([k, v]) => `<button class="opt-pill ${rVal === k ? 'selected' : ''}" onclick="pickDraftSlot('${reqId}','region','${k}',this)">📍 ${v.label}</button>`).join('')}
+              </div>
+              <div class="opt-pills">
+                ${Object.entries(SPACE_MAP).map(([k, v]) => `<button class="opt-pill ${spVal === k ? 'selected' : ''}" onclick="pickDraftSlot('${reqId}','space','${k}',this)">🏠 ${v.label}</button>`).join('')}
+              </div>
+            </div>
+            <div class="clarify-row ${missingStrategy || missingUnique ? 'missing' : ''}">
+              <div class="clarify-q"><span>3. 性价比策略 & 独特度（大众稳妥 vs 拒绝低俗）</span><span class="${missingStrategy || missingUnique ? 'clarify-badge-miss' : 'clarify-badge-ok'}">${missingStrategy || missingUnique ? '待确认偏好' : '已识别 · 可微调'}</span></div>
+              <div class="opt-pills" style="margin-bottom:7px;">
+                <button class="opt-pill ${stVal === 'practical' ? 'selected' : ''}" onclick="pickDraftSlot('${reqId}','strategy','practical',this)">🛠️ 高性价比·极致实用</button>
+                <button class="opt-pill ${stVal === 'balanced' ? 'selected' : ''}" onclick="pickDraftSlot('${reqId}','strategy','balanced',this)">⚖️ 体面平衡·稳妥</button>
+                <button class="opt-pill ${stVal === 'emotional' ? 'selected' : ''}" onclick="pickDraftSlot('${reqId}','strategy','emotional',this)">✨ 低性价比·高情绪价值</button>
+              </div>
+              <div class="opt-pills">
+                <button class="opt-pill ${uVal === 'safe' ? 'selected-purple' : ''}" onclick="pickDraftSlot('${reqId}','unique','safe',this,true)">经典稳妥</button>
+                <button class="opt-pill ${uVal === 'niche' ? 'selected-purple' : ''}" onclick="pickDraftSlot('${reqId}','unique','niche',this,true)">质感小众·避撞款</button>
+                <button class="opt-pill ${uVal === 'art' ? 'selected-purple' : ''}" onclick="pickDraftSlot('${reqId}','unique','art',this,true)">🎨 极致独特·拒俗套</button>
+              </div>
+            </div>
+            <div class="clarify-row">
+              <div class="clarify-q"><span>4. 补充 TA 的已有物品 / 独特爱好 / 忌口（可选）</span><span class="clarify-badge-ok">用于兼容校验与拔草</span></div>
+              <input class="clarify-extra-input" id="${reqId}-extra" value="${state.draftReq.extraConstraint}" placeholder="例如：养猫忌香薰、已有 Switch、喜欢听爵士乐和拍胶片..." />
+            </div>
+          </div>
+          <div class="action-row">
+            <button class="btn-primary" style="width:auto;padding:9px 20px;" onclick="confirmBuiltRequirement('${reqId}')">✨ 需求已完整，启动 RAG 检索生成方案 →</button>
+            <button class="btn-ghost" style="flex:initial;padding:9px 14px;" onclick="triggerGuardrailFromContext()">🛑 先测一下我心里想的礼会不会踩雷</button>
+          </div>
+        </div>
+      `;
+
+      const intro = missCount > 0
+        ? `收到！我先拆解了你话里的已知信息，但还有 <strong>${missCount} 处现实维度比较模糊</strong>（比如区域气候、空间限制或你想要的独特度）。你可以点选下方高亮项快速补全，或直接打字告诉我：`
+        : `信息非常清晰！我已自动关联了记忆档案并整理出完整需求框架，确认无误后点击下方按钮即可启动 RAG 检索：`;
+      appendAIMessage(intro, cardHtml);
+      renderQuickPrompts();
+    }
+
+    function pickDraftSlot(reqId, field, value, btnEl, isPurple = false) {
+      if (!state.draftReq) return;
+      state.draftReq[field] = value;
+      btnEl.parentElement.querySelectorAll('.opt-pill').forEach(b => b.classList.remove('selected','selected-purple'));
+      btnEl.classList.add(isPurple ? 'selected-purple' : 'selected');
+      if (field === 'relation') {
+        const matched = PROFILES.find(p => p.relation === value);
+        if (matched) { state.activeProfileId = matched.id; renderSidebar(); }
+      }
+    }
+
+    function confirmBuiltRequirement(reqId) {
+      if (!state.draftReq) return;
+      const extraInput = document.getElementById(reqId + '-extra');
+      if (extraInput && extraInput.value.trim()) state.draftReq.extraConstraint = extraInput.value.trim();
+      const d = state.draftReq;
+      const stratName = d.strategy === 'practical' ? '高性价比·实用' : d.strategy === 'emotional' ? '低性价比·情绪价值' : '体面平衡';
+      const uniqName = d.unique === 'art' ? '极致独特·拒俗套' : d.unique === 'niche' ? '质感小众' : '经典稳妥';
+      appendUserMessage(`需求确认完毕：送「${d.relation}」（${d.occasion}）｜${REGION_MAP[d.region].label} · ${SPACE_MAP[d.space].label}｜${stratName} ＋ ${uniqName}${d.extraConstraint ? '｜补充：' + d.extraConstraint : ''}`);
+      runRetrievalAndRender(d.raw + ' ' + d.extraConstraint);
+    }
+
+    function shortClause(str, maxLen = 32) {
+      if (!str) return '';
+      const clean = String(str).replace(/\*\*/g, '').trim();
+      const first = clean.split(/[，。；\n]/)[0].trim();
+      return first.length > maxLen ? first.slice(0, maxLen) + '…' : first;
+    }
+
+    function inferRelations(text) {
+      const rels = [];
+      if (/伴侣|对象|女友|男友|老婆|老公|恋爱|结婚|纪念日|恋人|配偶/.test(text)) rels.push('伴侣/对象');
+      if (/挚友|朋友|死党|闺蜜|兄弟|同好|同学/.test(text)) rels.push('挚友/朋友');
+      if (/领导|客户|上级|老板|职场|商务|同事|导师|老师/.test(text)) rels.push('领导/客户');
+      if (/父母|长辈|爸|妈|祖辈|岳父|岳母|公婆|亲家|寿宴/.test(text)) rels.push('父母/长辈');
+      return rels.length ? rels : ['伴侣/对象', '挚友/朋友'];
+    }
+
+    function normalizeGift(raw) {
+      if (!raw || raw.type !== 'gift') return raw;
+      const blob = `${raw.name || ''} ${raw.audience || ''} ${raw.stratTier || ''} ${raw.usage || ''} ${raw.compat || ''} ${raw.sub || ''}`;
+      const practicality = Math.max(10, Math.min(99, Number(raw.practicality ?? 75)));
+      const emotion = Math.max(10, Math.min(99, Number(raw.emotion ?? 80)));
+      const uniqueScore = Math.max(10, Math.min(99, Number(raw.uniqueScore ?? 75)));
+      const briefReason = raw.briefReason || shortClause(raw.usage || raw.sub, 34) || '切中场景需求，高频不闲置';
+      const briefCompat = raw.briefCompat || shortClause(raw.compatHint || raw.compat, 32) || '已过避雷与已有物校验';
+      const defaultGreetings = {
+        warm: `特意挑了这份「${raw.name}」，希望能陪伴你的日常，愿顺遂常伴。`,
+        formal: `一点薄礼敬上，聊表心意，祝平安顺遂、万事胜意。`,
+        casual: `挑了个很衬你的小礼物，希望你会喜欢，天天开心～`
+      };
+      const greetings = raw.greetings && typeof raw.greetings === 'object' && !Array.isArray(raw.greetings)
+        ? { ...defaultGreetings, ...raw.greetings }
+        : defaultGreetings;
+      const tags = Array.isArray(raw.tags) && raw.tags.length
+        ? raw.tags
+        : blob.split(/[\s,，。！？、；：/|·（）()【】]+/).filter(w => w.length >= 2).slice(0, 12);
+      return {
+        ...raw,
+        type: 'gift',
+        route: raw.route || '精选方案',
+        tier: raw.tier || '质感档',
+        sub: raw.sub || shortClause(raw.audience || raw.usage, 28) || '质感克制 · 恰到好处',
+        practicality,
+        emotion,
+        uniqueScore,
+        briefReason,
+        briefCompat,
+        relations: Array.isArray(raw.relations) && raw.relations.length ? raw.relations : inferRelations(blob),
+        regions: Array.isArray(raw.regions) && raw.regions.length ? raw.regions : ['all'],
+        spaces: Array.isArray(raw.spaces) && raw.spaces.length ? raw.spaces : ['all'],
+        tags,
+        spec: raw.spec || shortClause(raw.usage, 42) || '选官方渠道标准礼盒装，提前检查包装完好',
+        sellerNote: raw.sellerNote || '送礼使用，请配齐完整礼盒与手提袋，去除一切价格标签。',
+        timing: raw.timing || '建议节前 3–5 天或见面当天从容递上，淡化价格。',
+        greetings
+      };
+    }
+
+    const DEFAULT_API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.hostname.endsWith('.onrender.com'))
+      ? ''
+      : 'https://lizhi-gift-assistant-api.onrender.com';
+
+    function getApiBase() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('api')) {
+          const fromQuery = (params.get('api') || '').trim().replace(/\/+$/, '');
+          if (fromQuery) {
+            localStorage.setItem('lizhi_api_base', fromQuery);
+            return fromQuery;
+          }
+          localStorage.removeItem('lizhi_api_base');
+        }
+        const saved = (localStorage.getItem('lizhi_api_base') || '').trim().replace(/\/+$/, '');
+        if (saved) return saved;
+      } catch (_) {}
+      const globalBase = (typeof window !== 'undefined' && window.LIZHI_API_BASE ? String(window.LIZHI_API_BASE) : '').trim().replace(/\/+$/, '');
+      return globalBase || DEFAULT_API_BASE.replace(/\/+$/, '');
+    }
+
+    function apiUrl(path) {
+      const base = getApiBase();
+      const normalized = path.startsWith('/') ? path : '/' + path;
+      return `${base}${normalized}`;
+    }
+
+    function syncProfileToServer(profile, { isNew = false } = {}) {
+      if (!profile || !profile.id) return Promise.resolve(null);
+      const url = isNew ? apiUrl('/api/profiles') : apiUrl(`/api/profiles/${encodeURIComponent(profile.id)}`);
+      const method = isNew ? 'POST' : 'PATCH';
+      return fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(profile)
+      }).then(res => (res.ok ? res.json() : null)).catch(() => null);
+    }
+
+    async function hydrateFromServer() {
+      const apiBtn = document.getElementById('openApiBtn');
+      const remoteBase = getApiBase();
+      const [healthRes, pRes, kRes] = await Promise.allSettled([
+        fetch(apiUrl('/api/health')),
+        fetch(apiUrl('/api/profiles')),
+        fetch(apiUrl('/api/kb'))
+      ]);
+
+      if (apiBtn) {
+        const healthy = healthRes.status === 'fulfilled' && healthRes.value.ok;
+        if (healthy && remoteBase) {
+          apiBtn.dataset.backend = 'connected';
+          apiBtn.title = `已连接 Render 后端：${remoteBase}`;
+          if (!apiBtn.querySelector('.backend-dot')) {
+            const dot = document.createElement('span');
+            dot.className = 'backend-dot';
+            dot.style.cssText = 'display:inline-block;width:6px;height:6px;border-radius:50%;background:#10b981;margin-left:5px;vertical-align:middle;';
+            apiBtn.appendChild(dot);
+          }
+        }
+      }
+
+      try {
+        if (pRes.status === 'fulfilled' && pRes.value.ok) {
+          const pData = await pRes.value.json();
+          const list = Array.isArray(pData.profiles) ? pData.profiles : [];
+          if (list.length) {
+            list.forEach(srvP => {
+              const idx = PROFILES.findIndex(p => p.id === srvP.id);
+              if (idx >= 0) PROFILES[idx] = { ...PROFILES[idx], ...srvP };
+              else PROFILES.push(srvP);
+            });
+          }
+        }
+      } catch (_) {}
+
+      try {
+        if (kRes.status === 'fulfilled' && kRes.value.ok) {
+          const kData = await kRes.value.json();
+          const items = Array.isArray(kData.items) ? kData.items : [];
+          const existingIds = new Set(RAG_KB.map(x => x.id));
+          items.forEach(item => {
+            if (item.type === 'gift' && !existingIds.has(item.id)) {
+              RAG_KB.push(normalizeGift(item));
+              existingIds.add(item.id);
+            }
+          });
+        }
+      } catch (_) {}
+
+      for (let i = 0; i < RAG_KB.length; i++) {
+        if (RAG_KB[i].type === 'gift') RAG_KB[i] = normalizeGift(RAG_KB[i]);
+      }
+      renderSidebar();
+    }
+
+    function getInitialVibe(req) {
+      const vibeEmotion = typeof req.vibeEmotion === 'number'
+        ? req.vibeEmotion
+        : req.strategy === 'practical' ? 20 : req.strategy === 'emotional' ? 82 : 50;
+      const vibeUnique = typeof req.vibeUnique === 'number'
+        ? req.vibeUnique
+        : req.unique === 'safe' ? 18 : req.unique === 'art' ? 86 : 52;
+      return { vibeEmotion, vibeUnique };
+    }
+
+    function scoreAndRankGifts(queryText = '', req = {}, profile = null, vibeEmotion = 50, vibeUnique = 50, limit = 6) {
+      const p = profile || getActiveProfile();
+      const gifts = RAG_KB.filter(x => x.type === 'gift').map(normalizeGift);
+      const combined = `${queryText} ${req.extraConstraint || ''} ${p.notes.join(' ')} ${p.owned.join(' ')}`.toLowerCase();
+      const wEmo = Math.max(0, Math.min(100, vibeEmotion)) / 100;
+      const wUtil = 1 - wEmo;
+      const wUniq = Math.max(0, Math.min(100, vibeUnique)) / 100;
+
+      const scored = gifts.map(g => {
+        let score = 0;
+        if (g.relations.includes(req.relation)) score += 32;
+
+        // Live Vibe Tuner continuous scoring (strong enough to visibly re-rank on slider drag)
+        score += (g.emotion * wEmo + g.practicality * wUtil) * 0.95;
+        score += (g.uniqueScore * wUniq + (100 - g.uniqueScore) * (1 - wUniq)) * 0.75;
+
+        // Region & space affinity
+        if (g.regions.includes(req.region)) score += 10;
+        else if (g.regions.includes('all')) score += 3;
+        else score -= 14;
+        if (g.spaces.includes(req.space)) score += 6;
+
+        // Query & notes/owned keyword match (capped so live sliders stay responsive)
+        let tagHits = 0;
+        g.tags.forEach(t => { if (t.length >= 2 && combined.includes(t.toLowerCase())) tagHits += 6; });
+        score += Math.min(18, tagHits);
+
+        // Taboo penalty
+        const hitTaboo = (p.taboos || []).some(tb =>
+          tb.replace(/[（()）]/g, ' ').split(/[\s、,/]+/).filter(w => w.length >= 2).some(w => (g.name + g.sub + g.briefReason).includes(w))
+        );
+        if (hitTaboo) score -= 60;
+
+        return { gift: g, score: Math.round(score) };
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+      return scored.slice(0, limit).map(x => x.gift);
+    }
+
+    function retrieveFromKB(queryText = '') {
+      const p = getActiveProfile();
+      const d = state.draftReq || { relation: p.relation, region: p.region, space: p.space, strategy: 'balanced', unique: 'niche', extraConstraint: '' };
+      const hitRules = RAG_KB.filter(x => x.type === 'rule').filter(r => {
+        if (r.id === 'R01' || r.id === 'R04' || r.id === 'R05') return true;
+        if (r.id === 'R02' && /领导|客户/.test(d.relation)) return true;
+        if (r.id === 'R03' && (d.unique !== 'safe' || /伴侣|挚友/.test(d.relation))) return true;
+        return false;
+      });
+      const { vibeEmotion, vibeUnique } = getInitialVibe(d);
+      const topGifts = scoreAndRankGifts(queryText, d, p, vibeEmotion, vibeUnique, 6);
+      return { hitRules, topGifts, req: d, vibeEmotion, vibeUnique };
+    }
+
+    function createDeckController(mountEl, options = {}) {
+      let { gifts = [], queryText = '', req = {}, profile = null, vibeEmotion = 50, vibeUnique = 50 } = options;
+      const p = profile || getActiveProfile();
+      let currentIndex = 0;
+      let isAnimating = false;
+      let stage = null;
+
+      const emoLabel = (v) => v < 36 ? '偏实用' : v > 64 ? '重情绪' : '体面平衡';
+      const uniqLabel = (v) => v < 36 ? '经典稳妥' : v > 64 ? '剑走偏锋' : '质感小众';
+
+      mountEl.innerHTML = `
+        <div class="deck-wrap">
+          <div class="vibe-tuner">
+            <div class="tuner-header">
+              <span class="tuner-title">🎛️ 灵魂调音台</span>
+              <span class="tuner-meta">${gifts.length} 张层叠卡片 · 实时重排</span>
+            </div>
+            <div class="tuner-row">
+              <div class="tuner-row-labels">
+                <span>🛠️ 极致实用</span>
+                <span class="tuner-pill js-pill-emo">${emoLabel(vibeEmotion)}</span>
+                <span>✨ 情绪溢价</span>
+              </div>
+              <div class="tuner-slider-wrap">
+                <input type="range" class="tuner-range js-slider-emo" min="0" max="100" value="${vibeEmotion}" step="1" aria-label="实用与情绪平衡">
+              </div>
+            </div>
+            <div class="tuner-row">
+              <div class="tuner-row-labels">
+                <span>🏛️ 经典稳妥</span>
+                <span class="tuner-pill is-purple js-pill-uniq">${uniqLabel(vibeUnique)}</span>
+                <span>🎨 剑走偏锋</span>
+              </div>
+              <div class="tuner-slider-wrap">
+                <input type="range" class="tuner-range tuner-purple js-slider-uniq" min="0" max="100" value="${vibeUnique}" step="1" aria-label="稳妥与独特平衡">
+              </div>
+            </div>
+          </div>
+          <div class="deck-stage js-deck-stage"></div>
+          <div class="deck-controls">
+            <div class="deck-nav-bar">
+              <button type="button" class="deck-nav-btn js-prev-btn">‹ 上一张</button>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <div class="deck-dots-cluster js-deck-dots"></div>
+                <span class="deck-counter js-deck-counter">1 / ${gifts.length}</span>
+              </div>
+              <button type="button" class="deck-nav-btn js-next-btn">下一张 ↻</button>
+            </div>
+            <div class="deck-hint-line">👆 点击顶层卡片翻到后方 · 左右滑动丝滑切页</div>
+          </div>
+        </div>
+      `;
+
+      stage = mountEl.querySelector('.js-deck-stage');
+      const sEmo = mountEl.querySelector('.js-slider-emo');
+      const sUniq = mountEl.querySelector('.js-slider-uniq');
+      const pEmo = mountEl.querySelector('.js-pill-emo');
+      const pUniq = mountEl.querySelector('.js-pill-uniq');
+      const dotsWrap = mountEl.querySelector('.js-deck-dots');
+      const counterEl = mountEl.querySelector('.js-deck-counter');
+
+      function syncStageHeight() {
+        const cards = stage.querySelectorAll('.deck-card');
+        let maxH = 310;
+        cards.forEach(c => { if (c.offsetHeight > maxH) maxH = c.offsetHeight; });
+        stage.style.minHeight = (maxH + 34) + 'px';
+      }
+
+      function applyDeckPositions(animate = true) {
+        const cards = Array.from(stage.querySelectorAll('.deck-card'));
+        const n = cards.length;
+        if (!n) return;
+        cards.forEach(card => {
+          const idx = parseInt(card.dataset.idx, 10);
+          const offset = (idx - currentIndex + n) % n;
+          card.style.transition = animate ? '' : 'none';
+          card.style.transform = '';
+          card.style.opacity = '';
+          card.classList.remove('is-top', 'is-second', 'is-third', 'is-hidden', 'is-flipping');
+          if (offset === 0) card.classList.add('is-top');
+          else if (offset === 1) card.classList.add('is-second');
+          else if (offset === 2) card.classList.add('is-third');
+          else card.classList.add('is-hidden');
+          card.setAttribute('aria-hidden', String(offset !== 0));
+        });
+        dotsWrap.querySelectorAll('.deck-dot').forEach((d, i) => d.classList.toggle('is-active', i === currentIndex));
+        if (counterEl) counterEl.textContent = `${currentIndex + 1} / ${n}`;
+      }
+
+      function flipCard(direction = 1) {
+        const cards = Array.from(stage.querySelectorAll('.deck-card'));
+        const n = cards.length;
+        if (isAnimating || n <= 1) return;
+        isAnimating = true;
+
+        if (direction === 1) {
+          const topCard = cards.find(c => parseInt(c.dataset.idx, 10) === currentIndex);
+          const nextCard = cards.find(c => parseInt(c.dataset.idx, 10) === (currentIndex + 1) % n);
+          if (topCard) topCard.classList.add('is-flipping');
+          if (nextCard) {
+            nextCard.classList.remove('is-second');
+            nextCard.classList.add('is-top');
+          }
+          setTimeout(() => {
+            if (topCard) topCard.classList.remove('is-flipping');
+            currentIndex = (currentIndex + 1) % n;
+            applyDeckPositions(true);
+            setTimeout(() => { isAnimating = false; }, 190);
+          }, 200);
+        } else {
+          currentIndex = (currentIndex - 1 + n) % n;
+          const incoming = cards.find(c => parseInt(c.dataset.idx, 10) === currentIndex);
+          if (incoming) {
+            incoming.style.transition = 'none';
+            incoming.style.transform = 'translate3d(-38%, -10px, 0) rotate(-6deg) scale(0.95)';
+            incoming.style.opacity = '0.6';
+            void incoming.offsetWidth;
+          }
+          applyDeckPositions(true);
+          setTimeout(() => { isAnimating = false; }, 240);
+        }
+      }
+
+      function bindCardGestures(card, idx) {
+        let startX = 0, startY = 0, isDragging = false, trackingId = null;
+
+        card.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button, a, input, .no-flip')) return;
+          if (idx !== currentIndex || isAnimating) return;
+          trackingId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          isDragging = false;
+          try { card.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+
+        card.addEventListener('pointermove', (e) => {
+          if (e.pointerId !== trackingId) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (!isDragging && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) isDragging = true;
+          if (isDragging) {
+            card.style.transition = 'none';
+            const ty = -Math.min(18, Math.abs(dx) * 0.08);
+            card.style.transform = `translate3d(${dx}px, ${ty}px, 0) rotate(${dx * 0.045}deg)`;
+          }
+        });
+
+        const finishGesture = (e, cancelled = false) => {
+          if (e.pointerId !== trackingId) return;
+          trackingId = null;
+          try { if (card.hasPointerCapture(e.pointerId)) card.releasePointerCapture(e.pointerId); } catch (_) {}
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+
+          if (isDragging && !cancelled) {
+            if (dx < -55) {
+              isAnimating = true;
+              card.style.transition = 'transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.2s ease';
+              card.style.transform = 'translate3d(-110%, -14px, 0) rotate(-12deg)';
+              card.style.opacity = '0';
+              setTimeout(() => {
+                card.style.transition = '';
+                card.style.transform = '';
+                card.style.opacity = '';
+                currentIndex = (currentIndex + 1) % gifts.length;
+                applyDeckPositions(true);
+                setTimeout(() => { isAnimating = false; }, 60);
+              }, 200);
+            } else if (dx > 55) {
+              isAnimating = true;
+              card.style.transition = 'transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.2s ease';
+              card.style.transform = 'translate3d(110%, -14px, 0) rotate(12deg)';
+              card.style.opacity = '0';
+              setTimeout(() => {
+                card.style.transition = '';
+                card.style.transform = '';
+                card.style.opacity = '';
+                isAnimating = false;
+                flipCard(-1);
+              }, 160);
+            } else {
+              card.style.transition = 'transform 0.24s cubic-bezier(0.25, 1, 0.5, 1)';
+              card.style.transform = '';
+              setTimeout(() => { card.style.transition = ''; }, 240);
+            }
+          } else if (!cancelled && Math.abs(dx) <= 8 && Math.abs(dy) <= 8) {
+            flipCard(1);
+          } else {
+            card.style.transition = '';
+            card.style.transform = '';
+          }
+          isDragging = false;
+        };
+
+        card.addEventListener('pointerup', (e) => finishGesture(e, false));
+        card.addEventListener('pointercancel', (e) => finishGesture(e, true));
+      }
+
+      function rebuildCards() {
+        const n = gifts.length;
+        stage.innerHTML = '';
+        dotsWrap.innerHTML = gifts.map((_, i) => `<span class="deck-dot ${i === currentIndex ? 'is-active' : ''}" data-dot="${i}" title="第 ${i + 1} 张"></span>`).join('');
+        dotsWrap.querySelectorAll('.deck-dot').forEach(dot => {
+          dot.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const target = parseInt(dot.dataset.dot, 10);
+            if (!isAnimating && target !== currentIndex) {
+              currentIndex = target;
+              applyDeckPositions(true);
+            }
+          });
+        });
+
+        gifts.forEach((g, idx) => {
+          const card = document.createElement('div');
+          card.className = 'deck-card';
+          card.dataset.idx = idx;
+          card.innerHTML = `
+            <div class="deck-top-row">
+              <div class="gift-tags-cluster">
+                <span class="gift-route">${g.route}</span>
+                <span class="gift-tier">${g.tier}</span>
+              </div>
+              <span class="deck-index-badge">${idx + 1} / ${n}</span>
+            </div>
+            <div class="gift-name">${g.name}</div>
+            <div class="gift-sub">${g.sub}</div>
+            <div class="metric-strip">
+              <div class="metric-col">
+                <div class="metric-col-head"><span>实用</span><span>${g.practicality}</span></div>
+                <div class="metric-bar-bg"><div class="metric-bar-fill" style="width:${g.practicality}%"></div></div>
+              </div>
+              <div class="metric-col">
+                <div class="metric-col-head"><span>情绪</span><span>${g.emotion}</span></div>
+                <div class="metric-bar-bg"><div class="metric-bar-fill" style="width:${g.emotion}%"></div></div>
+              </div>
+              <div class="metric-col">
+                <div class="metric-col-head"><span>独特</span><span>${g.uniqueScore}</span></div>
+                <div class="metric-bar-bg"><div class="metric-bar-fill" style="width:${g.uniqueScore}%"></div></div>
+              </div>
+            </div>
+            <div class="brief-reasons">
+              <div class="brief-reason-row"><span class="brief-reason-icon">💡</span><span class="brief-reason-text">${g.briefReason}</span></div>
+              <div class="brief-reason-row is-compat"><span class="brief-reason-icon">✅</span><span class="brief-reason-text">${g.briefCompat}</span></div>
+            </div>
+            <div class="gift-actions no-flip">
+              <button type="button" class="deck-primary-btn" onclick="lockGift('${escapeQuotes(g.id)}')">✨ 锁定方案，生成交付包</button>
+              <div class="deck-sub-row">
+                <button type="button" class="deck-sub-btn js-card-next">↻ 翻到后方看下一张</button>
+                <button type="button" class="deck-sub-btn" onclick="triggerGuardrailFromContext()">🛑 测避雷</button>
+              </div>
+            </div>
+          `;
+          card.querySelector('.js-card-next')?.addEventListener('click', (e) => { e.stopPropagation(); flipCard(1); });
+          bindCardGestures(card, idx);
+          stage.appendChild(card);
+        });
+
+        applyDeckPositions(false);
+        requestAnimationFrame(syncStageHeight);
+      }
+
+      const handleTunerInput = () => {
+        vibeEmotion = Number(sEmo.value);
+        vibeUnique = Number(sUniq.value);
+        pEmo.textContent = emoLabel(vibeEmotion);
+        pUniq.textContent = uniqLabel(vibeUnique);
+        if (state.draftReq) {
+          state.draftReq.vibeEmotion = vibeEmotion;
+          state.draftReq.vibeUnique = vibeUnique;
+        }
+        gifts = scoreAndRankGifts(queryText, req, p, vibeEmotion, vibeUnique, 6);
+        currentIndex = 0;
+        isAnimating = false;
+        rebuildCards();
+      };
+
+      sEmo.addEventListener('input', handleTunerInput);
+      sUniq.addEventListener('input', handleTunerInput);
+      mountEl.querySelector('.js-prev-btn')?.addEventListener('click', (e) => { e.stopPropagation(); flipCard(-1); });
+      mountEl.querySelector('.js-next-btn')?.addEventListener('click', (e) => { e.stopPropagation(); flipCard(1); });
+
+      rebuildCards();
+    }
+
+    async function runRetrievalAndRender(queryText = '') {
+      setStage(3);
+      const p = getActiveProfile();
+      const { hitRules, topGifts, req, vibeEmotion, vibeUnique } = retrieveFromKB(queryText);
+      const regionMeta = REGION_MAP[req.region], spaceMeta = SPACE_MAP[req.space];
+      const deckMountId = 'deck-mount-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+
+      const traceHtml = `
+        <details class="rag-trace">
+          <summary><span>🔍 RAG 推理链路（命中 ${hitRules.length} 条规则 · 精选 ${topGifts.length} 款卡片）</span><span style="font-size:11px;font-weight:500;color:var(--purple);">展开详情</span></summary>
+          <div class="rag-trace-body">
+            <div><strong>① 画像：</strong>${req.relation}（${req.occasion}）｜${regionMeta.label} · ${spaceMeta.label}</div>
+            <div><strong>② 命中：</strong>${hitRules.map(r => `<span class="rag-hit">${r.id} ${r.title}</span>`).join('')}${topGifts.map(g => `<span class="rag-hit">${g.id} [${g.tier}]</span>`).join('')}</div>
+          </div>
+        </details>
+      `;
+
+      let leadHtml = `已结合<strong>${regionMeta.label} · ${spaceMeta.label}</strong>为你选出 ${topGifts.length} 款方案。拖动下方<strong>灵魂调音台</strong>可实时重排，点顶层卡片即可翻到后方：`;
+
+      if (state.api.key) {
+        appendAIMessage('⚡ 正在结合补全后的需求与本地 RAG 知识库调用大模型实时构思...', traceHtml);
+        try {
+          const llmText = await callRealLLM(p, req, queryText, hitRules, topGifts);
+          leadHtml = llmText.replace(/\n/g, '<br/>');
+        } catch (_) {
+          showToast('API 调用失败，已自动回退本地 RAG');
+        }
+      }
+
+      appendAIMessage(leadHtml, `${traceHtml}<div id="${deckMountId}"></div>`);
+      const mountEl = document.getElementById(deckMountId);
+      if (mountEl) {
+        createDeckController(mountEl, { gifts: topGifts, queryText, req, profile: p, vibeEmotion, vibeUnique });
+      }
+      renderQuickPrompts();
+    }
+
+    function triggerGuardrailFromContext(customIdea = null) {
+      const p = getActiveProfile();
+      const rel = state.draftReq ? state.draftReq.relation : p.relation;
+      setStage(4);
+      const defaultBad = rel === '领导/客户' ? '飞天茅台或大红袍礼盒' : rel === '伴侣/对象' ? '网红永生花熊或大牌商业撞款香水' : rel === '父母/长辈' ? '需连手机 App 的智能按摩仪或重复真丝围巾' : '大号潮玩摆件或通用坚果礼盒';
+      appendUserMessage(customIdea || `我在考虑送「${defaultBad}」，你觉得行不行？`);
+      const reasons = rel === '领导/客户'
+        ? ['命中知识库合规红线 [R02]：高价烟酒/奢侈品在职场极易带来合规压力。', `命中个人记忆档案：${p.name} 避雷项含【${p.taboos[0]}】，且已有【${p.owned[1] || p.owned[0]}】容易重复。`]
+        : rel === '伴侣/对象'
+        ? ['命中去俗套原则 [R03]：网红永生花熊与大众商业爆款极易显得“网上搜排行榜敷衍下单”。', `命中已有物校验：${p.name} 已有【${p.owned[1] || p.owned[0]}】，再买同类极易撞款踩雷。`]
+        : rel === '父母/长辈'
+        ? ['命中适老避雷：需要蓝牙连 App 的设备，长辈用两次连不上就会吃灰。', `命中已有物校验：${p.name} 已有【${p.owned[1] || p.owned[0]}】，缺乏新意。`]
+        : ['命中空间环境规则 [R05]：小户型严禁大件落灰摆件，容易变成收纳负担。', '命中去俗套原则 [R03]：给挚友送通用大礼盒太客套，不如精准补全已有装备。'];
+
+      appendAIMessage(`我先帮你把把关——结合记忆库与知识库规则，这个选项有明显的踩雷或俗套风险：`, `
+        <div class="card card-guardrail">
+          <div class="guardrail-banner">🛑 理性护航 & 去俗套拦截 · 强烈建议拔草！</div>
+          <div class="guardrail-reasons">${reasons.map(r => `<div class="guardrail-item">${r}</div>`).join('')}</div>
+          <div class="guardrail-sim"><strong>🎭 现实翻车预演：</strong>对方礼貌道谢后大概率闲置或转送，白白浪费你的心意。</div>
+          <div class="action-row"><button class="btn-primary" style="width:auto;padding:8px 16px;" onclick="runRetrievalAndRender('独特 小众 不踩雷 避坑')">听劝！按补全后的需求给我安全且独特的方案 →</button></div>
+        </div>
+      `);
+    }
+
+    function lockGift(giftId) {
+      const rawGift = RAG_KB.find(x => x.id === giftId);
+      if (!rawGift) return;
+      const gift = normalizeGift(rawGift);
+      state.lockedGift = gift; setStage(5);
+      const req = state.draftReq || { region: 'tier1_urban', space: 'small_apt' };
+      appendUserMessage(`就定这个了：「${gift.name}」，帮我生成交付包`);
+      const packId = 'pack-' + Date.now();
+      appendAIMessage(`交付包已备齐！你可以拿着规格单去任意熟悉的渠道或独立小店选购，复制备注与贺卡即可体面送出：`, `
+        <div class="card" id="${packId}">
+          <div class="card-header"><div class="card-title">🎁 体面交付与仪式感打包 · ${gift.name}</div><span class="pill-tag" style="background:var(--green-soft);color:var(--green);">${gift.tier} · 已通过环境与避雷校验</span></div>
+          <div class="delivery-grid">
+            <div class="delivery-panel">
+              <h4><span>📋 精准选购规格（不绑定平台）</span><button class="btn-mini" onclick="copyText('${escapeQuotes(gift.name + '｜规格：' + gift.spec)}')">复制</button></h4>
+              <ul><li><strong>核心品名：</strong>${gift.name}</li><li><strong>档位标签：</strong>${gift.tier}</li><li><strong>规格避坑：</strong>${gift.spec}</li><li><strong>环境锚点：</strong>${REGION_MAP[req.region].label} · ${SPACE_MAP[req.space].label}</li></ul>
+            </div>
+            <div class="delivery-panel">
+              <h4><span>💬 给商家的备注话术</span><button class="btn-mini" onclick="copyText('${escapeQuotes(gift.sellerNote)}')">复制</button></h4>
+              <p style="margin-bottom:8px;">${gift.sellerNote}</p>
+              <p><strong>⏱️ 送礼时机：</strong>${gift.timing}</p>
+            </div>
+          </div>
+          <div class="delivery-panel" style="margin-bottom:12px;">
+            <h4><span>✉️ 分寸感专属贺卡文案</span><div class="tone-tabs"><button class="tone-tab active" onclick="switchTone('${packId}','warm',this)">走心温暖</button><button class="tone-tab" onclick="switchTone('${packId}','formal',this)">得体克制</button><button class="tone-tab" onclick="switchTone('${packId}','casual',this)">轻松熟络</button></div></h4>
+            <div class="greeting-card" id="${packId}-greeting">${gift.greetings.warm}</div>
+            <div style="margin-top:8px;display:flex;justify-content:flex-end;"><button class="btn-mini" onclick="copyText(document.getElementById('${packId}-greeting').textContent)">复制贺卡</button></div>
+          </div>
+          <div class="action-row">
+            <button class="btn-primary" style="width:auto;padding:9px 18px;" onclick="archiveGift('${escapeQuotes(gift.name)}')">✓ 确认选购，归档记忆库防明年重样</button>
+            <button class="btn-ghost" style="flex:initial;padding:9px 14px;" onclick="renderWelcomeScreen()">开启新的送礼任务</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function switchTone(packId, tone, btn) {
+      if (!state.lockedGift) return;
+      document.getElementById(packId + '-greeting').textContent = state.lockedGift.greetings[tone] || state.lockedGift.greetings.warm;
+      btn.parentElement.querySelectorAll('.tone-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function archiveGift(name) {
+      const p = getActiveProfile();
+      if (!state.savedHistory[p.id]) state.savedHistory[p.id] = [];
+      if (!state.savedHistory[p.id].includes(name)) state.savedHistory[p.id].push(name);
+      if (!p.owned.includes(name + '（已送）')) p.owned.push(name + '（已送）');
+      renderSidebar();
+      showToast('已写入关系记忆库，明年自动避重');
+      appendAIMessage(`已将「<strong>${name}</strong>」归档进 ${p.name} 的历史档案与已有物品库。下次再为 TA 选礼时，我会自动避免重复并寻找新的搭配思路。`);
+    }
+
+    function appendUserMessage(text) {
+      const row = document.createElement('div'); row.className = 'msg-row user';
+      row.innerHTML = `<div class="msg-content"><div class="bubble user">${text}</div></div>`;
+      chatStream.appendChild(row); scrollToBottom();
+    }
+
+    function appendAIMessage(html, extraHtml = '') {
+      const row = document.createElement('div'); row.className = 'msg-row ai';
+      row.innerHTML = `<div class="avatar ai">礼</div><div class="msg-content">${html ? `<div class="bubble ai">${html}</div>` : ''}${extraHtml}</div>`;
+      chatStream.appendChild(row); scrollToBottom();
+    }
+
+    function handleUserSend() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+      chatInput.value = '';
+      if (!state.hasStarted) { chatStream.innerHTML = ''; state.hasStarted = true; }
+      const p = getActiveProfile();
+
+      if (!state.draftReq) {
+        appendUserMessage(text);
+        const parsed = parseUserRequest(text);
+        if (parsed.guardrailHit) {
+          state.draftReq = { raw: text, relation: parsed.relation || (parsed.matchedProfile ? parsed.matchedProfile.relation : '伴侣/对象'), occasion: parsed.occasion || '节日/纪念日', region: parsed.region || 'tier1_urban', space: parsed.space || 'small_apt', strategy: parsed.strategy || 'emotional', unique: parsed.unique || 'art', extraConstraint: '' };
+          triggerGuardrailFromContext(text);
+          return;
+        }
+        renderRequirementBuilder(parsed);
+        return;
+      }
+
+      if (/避雷|不喜欢|讨厌|忌口|过敏/.test(text) && text.length < 36) {
+        appendUserMessage(text);
+        const cleaned = text.replace(/^(帮我记|记住|添加避雷|避雷[:：]?)/, '').trim();
+        p.taboos.push(cleaned); renderSidebar();
+        appendAIMessage(`已将「<strong>${cleaned}</strong>」写入 ${p.name} 的避雷清单，接下来检索会自动屏蔽相关方案。`);
+        return;
+      }
+      if (/已经有|已有|买过/.test(text) && text.length < 36) {
+        appendUserMessage(text);
+        const cleaned = text.replace(/^(TA|他|她)?(已经有|已有|买过)(一个|一台|一件)?/, '').trim();
+        p.owned.push(cleaned || text); renderSidebar();
+        appendAIMessage(`已将「<strong>${cleaned || text}</strong>」收录进 ${p.name} 的已有物品库，后续优先做搭配与避重校验。`);
+        return;
+      }
+
+      const parsed = parseUserRequest(text);
+      if (parsed.guardrailHit) { triggerGuardrailFromContext(text); return; }
+
+      appendUserMessage(text);
+      if (parsed.region) state.draftReq.region = parsed.region;
+      if (parsed.space) state.draftReq.space = parsed.space;
+      if (parsed.strategy) state.draftReq.strategy = parsed.strategy;
+      if (parsed.unique) state.draftReq.unique = parsed.unique;
+      state.draftReq.extraConstraint = (state.draftReq.extraConstraint ? state.draftReq.extraConstraint + '；' : '') + text;
+      runRetrievalAndRender(text);
+    }
+
+    function renderSidebar() {
+      document.getElementById('kbCount').textContent = RAG_KB.length + ' 条';
+      recipientList.innerHTML = PROFILES.map(p => `
+        <div class="recipient-card ${p.id === state.activeProfileId ? 'active' : ''}" onclick="selectProfile('${p.id}')">
+          <div class="recipient-top"><span class="recipient-name">${p.name}</span><span class="recipient-rel">${p.relation}</span></div>
+          <div class="recipient-occ">${REGION_MAP[p.region].label}</div>
+        </div>
+      `).join('');
+      const p = getActiveProfile();
+      const historyList = state.savedHistory[p.id] || [];
+      memoryDetail.innerHTML = `
+        <div class="memory-block"><div class="memory-block-title"><span>🌍 档案现实环境</span><span class="memory-badge badge-purple">${p.relation}</span></div><div class="tag-wrap"><span class="tag tag-env">📍 ${REGION_MAP[p.region].label}</span><span class="tag tag-env">🏠 ${SPACE_MAP[p.space].label}</span></div></div>
+        <div class="memory-block"><div class="memory-block-title"><span>🚫 避雷清单</span><span class="memory-badge badge-red">${p.taboos.length} 项</span></div><div class="tag-wrap">${p.taboos.map((t, i) => `<span class="tag tag-taboo">${t}<button class="tag-del" onclick="removeMemoryItem('taboos',${i})">×</button></span>`).join('')}</div><div class="inline-add"><input id="addTabooInput" placeholder="新增避雷项..." onkeydown="if(event.key==='Enter') addMemoryItem('taboos')" /><button onclick="addMemoryItem('taboos')">添加</button></div></div>
+        <div class="memory-block"><div class="memory-block-title"><span>📦 TA 已有物品</span><span class="memory-badge badge-green">${p.owned.length} 件</span></div><div class="tag-wrap">${p.owned.map((o, i) => `<span class="tag tag-owned">${o}<button class="tag-del" onclick="removeMemoryItem('owned',${i})">×</button></span>`).join('')}</div><div class="inline-add"><input id="addOwnedInput" placeholder="新增已有物..." onkeydown="if(event.key==='Enter') addMemoryItem('owned')" /><button onclick="addMemoryItem('owned')">添加</button></div></div>
+        <div class="memory-block"><div class="memory-block-title"><span>💡 碎片线索 / 已归档</span></div><div class="tag-wrap">${p.notes.map((n, i) => `<span class="tag tag-note"><span>• ${n}</span><button class="tag-del" onclick="removeMemoryItem('notes',${i})">×</button></span>`).join('')}${historyList.map(h => `<span class="tag tag-owned" style="width:100%;">✓ 已归档：${h}</span>`).join('')}</div><div class="inline-add"><input id="addNoteInput" placeholder="随手记一条线索..." onkeydown="if(event.key==='Enter') addMemoryItem('notes')" /><button onclick="addMemoryItem('notes')">记录</button></div></div>
+      `;
+    }
+
+    function renderQuickPrompts() {
+      if (!state.hasStarted) {
+        quickPrompts.innerHTML = `
+          <button class="chip chip-purple" onclick="launchWithPrompt('想给认识半年的朋友过生日，想要独特小众一点的，别太大众')">💡 试试模糊开场：“想给朋友买个小众生日礼”</button>
+          <button class="chip chip-warn" onclick="launchWithPrompt('中秋想给痛风的领导送一瓶茅台行不行？')">🛑 试试直接抛雷：“给领导送茅台行吗？”</button>
+        `;
+      } else {
+        quickPrompts.innerHTML = `
+          <button class="chip chip-warn" onclick="triggerGuardrailFromContext()">🛑 测试「拔草」拦截</button>
+          <button class="chip chip-purple" onclick="launchWithPrompt('还是觉得有点大众，我想更独特、更有记忆点一点')">🎨 再独特小众一点</button>
+          <button class="chip" onclick="launchWithPrompt('TA 在北方暖气房，冬天特别干燥')">🌍 补充气候：北方暖气干燥</button>
+          <button class="chip" onclick="renderWelcomeScreen()">＋ 开启新送礼任务</button>
+        `;
+      }
+    }
+
+    function selectProfile(id) { state.activeProfileId = id; renderSidebar(); showToast(`已切换记忆档案：${getActiveProfile().name}（对话中将自动关联）`); }
+    function addMemoryItem(field) {
+      const id = field === 'taboos' ? 'addTabooInput' : field === 'owned' ? 'addOwnedInput' : 'addNoteInput';
+      const val = document.getElementById(id).value.trim(); if (!val) return;
+      const p = getActiveProfile();
+      p[field].push(val); renderSidebar(); syncProfileToServer(p); showToast('已更新记忆档案');
+    }
+    function removeMemoryItem(field, idx) {
+      const p = getActiveProfile();
+      p[field].splice(idx, 1); renderSidebar(); syncProfileToServer(p);
+    }
+
+    async function callRealLLM(p, req, query, hitRules, topGifts) {
+      const systemPrompt = `你是“礼知 LiZhi”，懂中国式人情、现实环境与去俗套的对话原生送礼助手。不提具体价格数字，只用【轻礼档/质感档/重礼档/奢享档】。补全后需求：关系=${req.relation}，场合=${req.occasion}，区域=${REGION_MAP[req.region].label}，空间=${SPACE_MAP[req.space].label}，策略=${req.strategy}，独特度=${req.unique}，额外约束=${req.extraConstraint}。关联记忆(${p.name})：避雷=${p.taboos.join('、')}，已有物=${p.owned.join('、')}。RAG规则：${hitRules.map(r => r.title + ':' + r.summary).join(' | ')}。RAG参考：${topGifts.map(g => g.name).join('、')}。请给出 2 个更独特、不落俗套、紧扣现实环境与已有物的进阶灵感（每条不超过80字）。`;
+      const res = await fetch(state.api.baseUrl.replace(/\/$/, '') + '/chat/completions', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + state.api.key },
+        body: JSON.stringify({ model: state.api.model, messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: query }], temperature: 0.75 })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      return '<strong>⚡ 大模型实时定制灵感（基于补全需求 + 本地 RAG）：</strong><br/>' + data.choices[0].message.content;
+    }
+
+    function renderKbSearch() {
+      const q = (document.getElementById('kbSearchInput').value || '').trim().toLowerCase();
+      const list = RAG_KB.filter(item => !q || (item.id + (item.title || '') + (item.name || '') + (item.summary || '') + (item.sub || '') + (item.briefReason || '') + (item.tags || []).join(' ')).toLowerCase().includes(q));
+      document.getElementById('kbResults').innerHTML = list.map(item => `
+        <div class="kb-item"><div class="kb-item-head"><span>${item.id} · ${item.type === 'rule' ? '📌 ' + item.title : '🎁 ' + item.name}</span><span class="memory-badge ${item.type === 'rule' ? 'badge-amber' : 'badge-purple'}">${item.type === 'rule' ? '底层规则' : item.tier}</span></div><div style="color:var(--text-secondary);">${item.type === 'rule' ? item.summary : (item.sub || '') + '｜' + (item.envFit || item.briefReason || '')}</div></div>
+      `).join('') || '<div style="font-size:13px;color:var(--text-muted);padding:12px;">未匹配到条目。</div>';
+    }
+
+    function saveApiConfig() {
+      state.api.baseUrl = document.getElementById('apiBaseUrl').value.trim();
+      state.api.model = document.getElementById('apiModel').value.trim();
+      state.api.key = document.getElementById('apiKey').value.trim();
+      const btn = document.getElementById('openApiBtn');
+      if (state.api.key) { btn.classList.add('connected'); btn.textContent = '⚡ RAG + ' + state.api.model; showToast('已启用真实大模型'); }
+      closeModal('apiModal');
+    }
+
+    function clearApiConfig() {
+      state.api.key = ''; document.getElementById('apiKey').value = '';
+      const btn = document.getElementById('openApiBtn'); btn.classList.remove('connected'); btn.textContent = '⚡ 本地 RAG';
+      showToast('已切回本地 RAG'); closeModal('apiModal');
+    }
+
+    document.getElementById('newChatBtn').onclick = renderWelcomeScreen;
+    document.getElementById('openKbBtn').onclick = () => { renderKbSearch(); document.getElementById('kbModal').classList.add('open'); };
+    document.getElementById('openApiBtn').onclick = () => { document.getElementById('apiModal').classList.add('open'); };
+    document.getElementById('openNewModalBtn').onclick = () => { document.getElementById('newRecipientModal').classList.add('open'); };
+    document.getElementById('saveRecipientBtn').onclick = () => {
+      const name = document.getElementById('newName').value.trim(); if (!name) return showToast('请填写称呼');
+      const relation = document.getElementById('newRelation').value;
+      const taboos = document.getElementById('newTaboos').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+      const owned = document.getElementById('newOwned').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+      const id = 'custom_' + Date.now();
+      const created = { id, name, relation, alias: [name], occasion: '节日/生日', region: 'tier1_urban', space: 'small_apt', taboos: taboos.length ? taboos : ['网红低俗爆款'], owned: owned.length ? owned : ['暂未录入'], notes: ['新建记忆档案'] };
+      PROFILES.push(created);
+      state.activeProfileId = id; closeModal('newRecipientModal'); renderSidebar();
+      syncProfileToServer(created, { isNew: true });
+      showToast(`已为「${name}」建档，下次对话提到 TA 会自动关联`);
+    };
+
+    const sidebarDrawer = document.getElementById('sidebarDrawer');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    function openMemoryDrawer() {
+      sidebarDrawer?.classList.add('drawer-open');
+      drawerBackdrop?.classList.add('active');
+    }
+    function closeMemoryDrawer() {
+      sidebarDrawer?.classList.remove('drawer-open');
+      drawerBackdrop?.classList.remove('active');
+    }
+    document.getElementById('mobileDrawerBtn')?.addEventListener('click', openMemoryDrawer);
+    document.getElementById('closeDrawerBtn')?.addEventListener('click', closeMemoryDrawer);
+    drawerBackdrop?.addEventListener('click', closeMemoryDrawer);
+    recipientList.addEventListener('click', (e) => {
+      if (e.target.closest('.recipient-card') && window.innerWidth <= 860) closeMemoryDrawer();
+    });
+
+    sendBtn.onclick = handleUserSend;
+    chatInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleUserSend(); });
+
+    renderSidebar();
+    renderWelcomeScreen();
+    hydrateFromServer();
+  </script>
+</body>
+</html>
