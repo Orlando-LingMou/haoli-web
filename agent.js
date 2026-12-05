@@ -14,6 +14,15 @@
   const mediaRequested = new Set();
   const mediaInFlight = new Set();
   let session = { state: null, turn: null, messages: [] };
+  const integrationDialog = document.createElement('dialog');
+  integrationDialog.className = 'integration-dialog';
+  integrationDialog.setAttribute('aria-labelledby', 'integrationTitle');
+  document.body.append(integrationDialog);
+  const integrationButton = document.createElement('button');
+  integrationButton.type = 'button';
+  integrationButton.className = 'tool-btn';
+  integrationButton.textContent = '接入';
+  document.querySelector('.top-tools').prepend(integrationButton);
   try {
     const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
     if (saved?.version === 2 && Array.isArray(saved.messages) && saved.messages.length <= 40
@@ -28,6 +37,45 @@
     try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : ''; }
     catch { return ''; }
   };
+
+  function connectionSnippet(title, text) {
+    return `<div class="integration-snippet"><div><span>${escape(title)}</span><button type="button" class="agent-option" data-copy-integration>复制</button></div><pre><code>${escape(text)}</code></pre></div>`;
+  }
+
+  async function openIntegrations() {
+    integrationDialog.innerHTML = '<header><h2 id="integrationTitle">接入 HaoLi</h2><button type="button" class="agent-option" data-close-integration aria-label="关闭接入说明">关闭</button></header><p role="status">正在读取接入状态…</p>';
+    if (!integrationDialog.open) integrationDialog.showModal();
+    try {
+      const metadata = await fetchJson('/api/integrations');
+      const base = apiBaseUrl || window.location.origin;
+      const mcp = `${base}/mcp`;
+      const api = `${base}/api/v1`;
+      const codex = `[mcp_servers.haoli]\nurl = "${mcp}"\nbearer_token_env_var = "HAOLI_API_KEY"\nstartup_timeout_sec = 60\ntool_timeout_sec = 150`;
+      const curl = `curl '${api}/chat' \\\n  -H "Authorization: Bearer $HAOLI_API_KEY" \\\n  -H 'Content-Type: application/json' \\\n  -d '{"text":"给妈妈过生日，预算500，不着急，不要厨房用品"}'`;
+      integrationDialog.innerHTML = `<header><h2 id="integrationTitle">接入 HaoLi</h2><button type="button" class="agent-option" data-close-integration aria-label="关闭接入说明">关闭</button></header>
+        <p class="integration-status">${metadata.enabled ? 'MCP 与 API 接入已启用。' : '在 Render 设置 HAOLI_API_KEY 后启用 MCP 与 API 接入。'}</p>
+        <section><h3>让 Codex 等软件调用 HaoLi</h3><p>将下面配置加入 Codex 的 config.toml，并在客户端环境中配置 HAOLI_API_KEY。</p>
+          ${connectionSnippet('Codex MCP 配置', codex)}<p class="integration-muted">兼容支持 Streamable HTTP 和 Bearer 授权的 MCP 客户端。继续对话时，软件需传回上次结果中的 state。</p>
+          <ul>${(metadata.tools || []).map(tool => `<li><code>${escape(tool.name)}</code></li>`).join('')}</ul></section>
+        <section><h3>HTTP API 接入</h3><p>接口运行在 Render，调用端使用 Bearer 凭据。</p>${connectionSnippet('请求示例', curl)}
+          <a href="${escape(api)}/openapi.json" target="_blank" rel="noopener noreferrer">查看 OpenAPI 接口说明</a></section>
+        <section><h3>让 HaoLi 调用外部助手</h3><p>当前${metadata.assistant?.configured ? '已配置' : '尚未配置'}${metadata.assistant?.provider === 'mcp' ? '外部 MCP 助手' : '模型 API'}。</p>
+          <p>在 Render 设置 LLM_PROVIDER。选择 api 可接入 Chat Completions 或 Responses API，选择 mcp 可调用可达的助手 MCP 服务。服务地址和密钥通过服务端环境变量配置。</p>
+          <p class="integration-muted">Codex 软件作为被调用方时，需要提供可从 Render 访问的 Streamable HTTP MCP 服务。</p></section>`;
+    } catch {
+      integrationDialog.querySelector('[role=status]').textContent = '暂时无法读取接入状态，请关闭后重试。';
+    }
+  }
+  integrationButton.onclick = openIntegrations;
+  integrationDialog.addEventListener('click', async event => {
+    if (event.target.closest('[data-close-integration]')) { integrationDialog.close(); return; }
+    const copy = event.target.closest('[data-copy-integration]');
+    if (!copy) return;
+    try {
+      await navigator.clipboard.writeText(copy.closest('.integration-snippet').querySelector('code').textContent);
+      copy.textContent = '已复制';
+    } catch { copy.textContent = '请选中文本复制'; }
+  });
 
   function persist() {
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...session, version: 2 })); }
@@ -57,15 +105,20 @@
     } finally { clearTimeout(timer); }
   }
 
-  function renderCandidate(candidate) {
+  function renderCandidate(candidate, index) {
     const id = escape(candidate.id);
     const selected = session.state?.decision?.selectedId === candidate.id;
-    return `<article class="agent-gift-card" data-tone="${Number(candidate.id.replace(/\D/g, '')) % 3}" data-product="${id}">
+    const tones = new Set(['blue', 'purple', 'green', 'pink', 'amber']);
+    const tags = (Array.isArray(candidate.reasonTags) ? candidate.reasonTags : []).filter(tag => tag && typeof tag.label === 'string').slice(0, 3);
+    return `<article class="agent-gift-card" data-tone="${index % 4}" data-product="${id}" aria-label="${escape(candidate.name)}">
+      <span class="agent-folder-tab" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
+      <button type="button" class="agent-card-rail" aria-label="展开礼物 ${index + 1}：${escape(candidate.name)}" aria-expanded="false"><span>${String(index + 1).padStart(2, '0')}</span><span class="agent-rail-title">${escape(candidate.brand || candidate.name)}</span><span aria-hidden="true">＋</span></button>
+      <div class="agent-card-inner">
+        <header class="agent-card-heading"><div class="agent-gift-copy"><p class="agent-brand">${escape(candidate.brand || '品牌待确认')}</p>
+          <h3>${escape(candidate.name)}</h3><p class="agent-price"><span>参考价位</span> ${escape(candidate.priceRef)}</p></div>
+          <ul class="agent-reason-tags" aria-label="推荐理由">${tags.map(tag => `<li class="agent-reason-tag" data-tag-tone="${tones.has(tag.tone) ? tag.tone : 'blue'}">${escape(tag.label)}</li>`).join('')}</ul></header>
       <figure class="agent-photo"><div class="agent-photo-placeholder" role="img" aria-label="${escape(candidate.name)}，商品图片待核验"><span>商品图片待核验</span></div></figure>
-      <div class="agent-gift-copy"><p class="agent-brand">${escape(candidate.brand || '品牌待确认')}</p>
-        <h3>${escape(candidate.name)}</h3><p class="agent-price">参考价位 ${escape(candidate.priceRef)}</p>
-        <p class="agent-intro">${escape(candidate.intro)}</p>
-        <div class="agent-actions">${button(selected ? '已选定这个方向' : '选定这个方向', `data-select="${id}" ${selected ? 'disabled' : ''}`, 'btn-primary')}</div>
+      <footer class="agent-card-utilities"><div class="agent-actions">${button(selected ? '已选定这个方向' : '选定这个方向', `data-select="${id}" ${selected ? 'disabled' : ''}`, 'btn-primary')}</div>
         <details class="agent-card-feedback"><summary>告诉我哪里合适或不合适</summary><div class="agent-options">${(config?.feedbackTypes || ['已经有了', '不太会用', '太普通了', '关系不合适', '太贵/有负担', '占地方/打理麻烦', '方向不错', '自己补充']).map(type => button(type, `data-feedback="${escape(type)}" data-id="${id}"`)).join('')}</div>
           <form data-feedback-form="${id}" hidden><label>补充对这款的看法<input name="feedback" maxlength="200" placeholder="例如：这款颜色不喜欢，但方向不错" required /></label><button type="submit" class="agent-option">提交反馈</button></form>
         </details>
@@ -73,7 +126,7 @@
           <form data-product-form="${id}"><label>已有商品链接<input name="productUrl" type="url" placeholder="粘贴官方或商家商品页链接" maxlength="2000" required /></label><button type="submit" class="agent-option">核验链接</button></form>
           ${button('重试图片', `data-retry-media="${id}"`)}
         </details>
-      </div></article>`;
+      </footer></div></article>`;
   }
 
   function installDeck() {
@@ -82,72 +135,139 @@
     const cards = [...stage.querySelectorAll('.agent-gift-card')];
     const originalOrder = cards.map(card => card.dataset.product);
     const controls = stage.parentElement.querySelector('.agent-deck-controls');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mode = window.matchMedia('(min-width: 900px)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const events = new AbortController();
+    const on = (target, type, fn, options = {}) => target.addEventListener(type, fn, { ...options, signal: events.signal });
+    let active = cards[0];
     let rotating = false;
     let timer;
     let ignoreClickUntil = 0;
+    let lastWheel = 0;
+    let wheelDistance = 0;
+    let wheelTime = 0;
     let pointer = null;
+    let lastHover = null;
+    const interactive = target => target.closest('button, a, input, select, textarea, details, label');
 
     function arrange(animate = true) {
+      const desktop = mode.matches;
+      stage.dataset.mode = desktop ? 'accordion' : 'stack';
+      stage.setAttribute('aria-label', desktop ? '礼物卡组，悬停或点击展开，左右方向键切换' : '礼物卡组，点击、滑动或滚轮翻看，左右方向键切换');
+      stage.style.setProperty('--expanded-width', `${Math.max(0, stage.clientWidth - (cards.length - 1) * 68)}px`);
+      if (!desktop) active = cards[0];
       cards.forEach((card, index) => {
+        const expanded = card === active;
+        const inner = card.querySelector('.agent-card-inner');
+        const rail = card.querySelector('.agent-card-rail');
         const depth = Math.min(index, 2);
-        card.classList.toggle('is-top', index === 0);
-        card.inert = index !== 0;
-        card.setAttribute('aria-hidden', String(index !== 0));
-        card.style.zIndex = String(Math.max(1, 30 - index * 10));
-        card.style.opacity = String(index > 2 ? 0 : index === 0 ? 1 : 0.8 - depth * 0.13);
-        card.style.transition = animate && !reducedMotion ? 'transform 340ms cubic-bezier(.22,1,.36,1), opacity 240ms ease' : 'none';
-        card.style.transform = `translate3d(0, ${depth * 14}px, 0) scale(${1 - depth * 0.045})`;
+        card.classList.toggle('is-top', expanded);
+        card.classList.toggle('is-expanded', expanded);
+        card.inert = !desktop && !expanded;
+        card.setAttribute('aria-hidden', String(!desktop && !expanded));
+        inner.inert = !expanded;
+        inner.setAttribute('aria-hidden', String(!expanded));
+        rail.tabIndex = desktop && !expanded ? 0 : -1;
+        rail.setAttribute('aria-expanded', String(expanded));
+        rail.setAttribute('aria-hidden', String(!desktop || expanded));
+        card.style.zIndex = desktop ? '' : String(Math.max(1, 30 - index * 10));
+        card.style.opacity = desktop ? '' : String(index > 2 ? 0 : 1 - depth * .1);
+        card.style.transition = desktop ? '' : animate && !motion.matches ? 'transform 430ms cubic-bezier(.22,1,.36,1), opacity 250ms ease' : 'none';
+        card.style.transform = desktop ? '' : `translate3d(${depth * 4}px, ${depth * 13}px, 0) rotate(${depth * 1.3}deg) scale(${1 - depth * .04})`;
       });
-      stage.style.height = `${cards[0].offsetHeight + Math.min(cards.length - 1, 2) * 14}px`;
-      const index = originalOrder.indexOf(cards[0].dataset.product);
-      controls.querySelector('output').textContent = `${index + 1} / ${cards.length}`;
+      const activeHeight = Math.ceil(active.querySelector('.agent-card-inner').offsetHeight);
+      stage.style.setProperty('--active-height', `${activeHeight}px`);
+      stage.style.height = `${activeHeight + (desktop ? 0 : Math.min(cards.length - 1, 2) * 13)}px`;
+      const index = originalOrder.indexOf(active.dataset.product);
+      controls.querySelector('output').textContent = `${String(index + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
+    }
+
+    function activate(card) {
+      if (pending || rotating || active === card) return;
+      // Keep focus out of the content that is about to collapse.
+      if (active.contains(document.activeElement) || card.querySelector('.agent-card-rail').contains(document.activeElement)) stage.focus({ preventScroll: true });
+      active = card;
+      arrange();
     }
 
     function cycle(previous = false) {
       if (pending || rotating || cards.length < 2) return;
+      if (mode.matches) {
+        const index = cards.indexOf(active);
+        activate(cards[(index + (previous ? -1 : 1) + cards.length) % cards.length]);
+        return;
+      }
       rotating = true;
       const outgoing = cards[0];
+      if (outgoing.contains(document.activeElement)) stage.focus({ preventScroll: true });
       if (previous) cards.unshift(cards.pop());
       else cards.push(cards.shift());
-      // Presentation order also anchors natural-language references such as “第一个”.
+      // Mobile presentation order anchors natural references such as “第一个”.
       const byId = new Map(session.turn.candidates.map(candidate => [candidate.id, candidate]));
       session.turn.candidates = cards.map(card => byId.get(card.dataset.product));
       session.state.decision.currentCandidates = cards.map(card => card.dataset.product);
       persist();
       arrange();
-      if (!previous && !reducedMotion) {
+      if (!previous && !motion.matches) {
         outgoing.style.zIndex = '35';
-        outgoing.style.transition = 'transform 190ms cubic-bezier(.22,1,.36,1), opacity 180ms ease';
-        outgoing.style.transform = 'translate3d(34%, -12px, 0) rotate(8deg) scale(.94)';
-        outgoing.style.opacity = '.28';
+        outgoing.style.transition = 'transform 220ms cubic-bezier(.22,1,.36,1), opacity 200ms ease';
+        outgoing.style.transform = 'translate3d(24%, -18px, 0) rotate(9deg) scale(.94)';
+        outgoing.style.opacity = '0';
       }
       timer = setTimeout(() => {
         cards.forEach(card => stage.append(card));
         arrange();
         rotating = false;
-      }, reducedMotion ? 0 : 190);
+      }, motion.matches ? 0 : 230);
     }
 
-    const interactive = target => target.closest('button, a, input, select, textarea, details, label');
-    stage.addEventListener('click', event => {
-      if (interactive(event.target) || performance.now() < ignoreClickUntil) return;
-      if (event.target.closest('.agent-gift-card') === cards[0]) cycle();
+    on(stage, 'click', event => {
+      const card = event.target.closest('.agent-gift-card');
+      if (!card || performance.now() < ignoreClickUntil) return;
+      if (mode.matches) {
+        if (!interactive(event.target) || event.target.closest('.agent-card-rail')) activate(card);
+      } else if (!interactive(event.target) && card === cards[0]) cycle();
     });
-    controls.querySelector('[data-deck-next]').onclick = () => cycle();
-    controls.querySelector('[data-deck-prev]').onclick = () => cycle(true);
-    stage.addEventListener('keydown', event => {
+    on(stage, 'pointermove', event => {
+      if (!mode.matches || event.pointerType !== 'mouse' || interactive(event.target)) return;
+      if (lastHover && Math.hypot(event.clientX - lastHover.x, event.clientY - lastHover.y) < 4) return;
+      lastHover = { x: event.clientX, y: event.clientY };
+      const card = event.target.closest('.agent-gift-card');
+      if (card) activate(card);
+    });
+    // Rail buttons also expand on a real mouse hover, without hiding keyboard access.
+    for (const card of cards) on(card.querySelector('.agent-card-rail'), 'pointermove', event => {
+      if (mode.matches && event.pointerType === 'mouse') activate(card);
+    });
+    on(controls.querySelector('[data-deck-next]'), 'click', () => cycle());
+    on(controls.querySelector('[data-deck-prev]'), 'click', () => cycle(true));
+    on(stage, 'keydown', event => {
       if (interactive(event.target)) return;
       if (['ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(event.key)) {
         event.preventDefault();
         cycle(event.key === 'ArrowLeft');
       }
     });
-    stage.addEventListener('pointerdown', event => {
-      if (interactive(event.target) || pending || rotating || event.target.closest('.agent-gift-card') !== cards[0]) return;
+    on(stage, 'wheel', event => {
+      if (mode.matches || event.ctrlKey || pending || interactive(event.target)) return;
+      const delta = (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1);
+      if (!delta) return;
+      event.preventDefault();
+      const now = performance.now();
+      if (now - wheelTime > 180 || Math.sign(delta) !== Math.sign(wheelDistance)) wheelDistance = 0;
+      wheelTime = now;
+      wheelDistance += delta;
+      if (Math.abs(wheelDistance) >= 38 && now - lastWheel > 520) {
+        lastWheel = now;
+        cycle(wheelDistance < 0);
+        wheelDistance = 0;
+      }
+    }, { passive: false });
+    on(stage, 'pointerdown', event => {
+      if (mode.matches || interactive(event.target) || pending || rotating || event.target.closest('.agent-gift-card') !== cards[0]) return;
       pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
     });
-    stage.addEventListener('pointerup', event => {
+    on(stage, 'pointerup', event => {
       if (!pointer || pointer.id !== event.pointerId) return;
       const dx = event.clientX - pointer.x;
       const dy = event.clientY - pointer.y;
@@ -157,11 +277,24 @@
         cycle(dx > 0);
       }
     });
-    stage.addEventListener('pointercancel', () => { pointer = null; });
+    on(stage, 'pointercancel', () => { pointer = null; });
+    on(mode, 'change', () => {
+      clearTimeout(timer); rotating = false;
+      if (!mode.matches && active !== cards[0]) {
+        while (cards[0] !== active) cards.push(cards.shift());
+        const byId = new Map(session.turn.candidates.map(candidate => [candidate.id, candidate]));
+        session.turn.candidates = cards.map(card => byId.get(card.dataset.product));
+        session.state.decision.currentCandidates = cards.map(card => card.dataset.product);
+        persist();
+      }
+      cards.forEach(card => stage.append(card));
+      arrange(false);
+    });
     const observer = new ResizeObserver(() => { if (!rotating) arrange(false); });
-    cards.forEach(card => observer.observe(card));
+    observer.observe(stage);
+    cards.forEach(card => observer.observe(card.querySelector('.agent-card-inner')));
     arrange(false);
-    return () => { clearTimeout(timer); observer.disconnect(); };
+    return () => { clearTimeout(timer); observer.disconnect(); events.abort(); };
   }
 
   function render() {
@@ -171,7 +304,7 @@
     sendButton.setAttribute('aria-label', pending ? '正在整理' : '发送');
     stream.setAttribute('aria-busy', String(pending));
     if (!session.messages.length) {
-      stream.innerHTML = `<div class="welcome-hero agent-welcome"><h1>想给谁挑一份恰到好处的礼？</h1><p>${escape(config?.opening || '告诉我想送给谁、为什么送，以及大概预算就行。想到什么说什么，我会帮你整理，再补问几个影响选择的问题。')}</p>
+      stream.innerHTML = `<div class="welcome-hero agent-welcome"><p class="agent-eyebrow">HAOLI · 用心挑，刚刚好</p><h1>一份好礼，<br><span>刚好懂你。</span></h1><p>${escape(config?.opening || '告诉我想送给谁、为什么送，以及大概预算就行。想到什么说什么，我会帮你整理，再补问几个影响选择的问题。')}</p>
         <div class="agent-starters">${button('给妈妈选生日礼物', 'data-starter="给妈妈过生日，预算三百左右，她平时爱做饭，但家里厨房东西已经很多了。"')}${button('先帮我找个方向', 'data-starter="帮我选个礼物。"')}</div></div>`;
     } else {
       stream.innerHTML = session.messages.map(message => `<div class="agent-message agent-${message.role === 'user' ? 'user' : 'assistant'}"><p>${escape(message.text)}</p></div>`).join('');
@@ -187,7 +320,7 @@
       const active = document.createElement('div');
       active.className = 'agent-current';
       active.innerHTML = (turn.reminders || []).map(reminder => `<p class="agent-reminder">${escape(reminder.message)} ${escape(reminder.suggestion)}</p>`).join('')
-        + (turn.candidates?.length ? `<section class="agent-deck"><div class="agent-deck-stage" tabindex="0" aria-label="礼物卡组，点击卡片或使用左右方向键翻看">${turn.candidates.map(renderCandidate).join('')}</div><nav class="agent-deck-controls" aria-label="翻看礼物" ${turn.candidates.length < 2 ? 'hidden' : ''}>${button('上一张', 'data-deck-prev')}<output class="agent-deck-position" aria-live="polite"></output>${button('下一张', 'data-deck-next')}</nav>${turn.candidates.length > 1 ? button('这一批都不满意，换一批', 'data-new-batch', 'agent-option agent-new-batch') : ''}</section>` : '');
+        + (turn.candidates?.length ? `<section class="agent-deck"><header class="agent-deck-heading"><div><p class="agent-eyebrow">为这份心意精选</p><h2>看看这些，心动哪一份？</h2></div><p class="agent-deck-hint"><span class="hint-desktop">悬停或点击，展开看看</span><span class="hint-mobile">轻点、滑动或滚轮，翻看下一份</span></p></header><div class="agent-deck-stage" tabindex="0" aria-label="礼物卡组，点击卡片或使用左右方向键翻看">${turn.candidates.map(renderCandidate).join('')}</div><nav class="agent-deck-controls" aria-label="翻看礼物" ${turn.candidates.length < 2 ? 'hidden' : ''}>${button('←', 'data-deck-prev aria-label="上一个礼物"')}<output class="agent-deck-position" aria-live="polite"></output>${button('→', 'data-deck-next aria-label="下一个礼物"')}</nav>${turn.candidates.length > 1 ? button('这一批都不满意，换一批', 'data-new-batch', 'agent-option agent-new-batch') : ''}</section>` : '');
       stream.append(active);
     }
     if (pending) {
@@ -221,7 +354,7 @@
     stream.scrollTop = stream.scrollHeight;
     let committed = false;
     try {
-      const result = await fetchJson(attempt.url, { method: attempt.method, body: JSON.stringify({ ...attempt.payload, state: attempt.snapshot.state }) });
+      const result = await fetchJson(attempt.url, { method: attempt.method, body: JSON.stringify({ ...attempt.payload, state: attempt.snapshot.state }) }, config?.assistantProvider === 'mcp' ? 125000 : 65000);
       if (!result.state || !Array.isArray(result.profile) || !Array.isArray(result.candidates) || typeof result.reply !== 'string') throw new Error('回复格式异常，记录已保留，请重试。');
       const { state, ...turn } = result;
       session = { state, turn, messages: [...attempt.snapshot.messages, { role: 'user', text: attempt.display }, { role: 'assistant', text: result.reply }].slice(-40) };
