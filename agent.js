@@ -154,7 +154,7 @@
       const desktop = mode.matches;
       stage.dataset.mode = desktop ? 'accordion' : 'stack';
       stage.setAttribute('aria-label', desktop ? '礼物卡组，悬停或点击展开，左右方向键切换' : '礼物卡组，点击、滑动或滚轮翻看，左右方向键切换');
-      stage.style.setProperty('--expanded-width', `${Math.max(0, stage.clientWidth - (cards.length - 1) * 68)}px`);
+      stage.style.setProperty('--expanded-width', `${Math.max(0, stage.clientWidth - (cards.length - 1) * 68 - 2)}px`);
       if (!desktop) active = cards[0];
       cards.forEach((card, index) => {
         const expanded = card === active;
