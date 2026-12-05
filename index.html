@@ -4,29 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>礼知 LiZhi — 懂人情与分寸的对话式送礼顾问</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-page: #FAF8F6;
-      --bg-surface: #FFFFFF;
-      --bg-packshot: #F4F1EC;
-      --accent: #E05A47;
-      --accent-hover: #C94635;
-      --accent-soft: #FDF1EF;
-      --accent-border: #F5CDC6;
-      --ink: #1A1A1A;
-      --ink-2: #595959;
-      --ink-muted: #8E8E8E;
-      --sage: #2D6A56;
-      --sage-soft: #EEF6F2;
-      --border: #ECE7E1;
-      --border-strong: #DCD5CC;
-      --shadow-soft: 0 10px 28px -10px rgba(26, 22, 19, 0.07);
-      --shadow-card: 0 16px 38px -12px rgba(26, 22, 19, 0.11);
-      --shadow-float: 0 18px 42px -12px rgba(26, 22, 19, 0.15);
-      --radius-card: 22px;
+      --bg-canvas: #FBF4EC;
+      --surface: rgba(255, 252, 248, 0.92);
+      --surface-solid: #FFFCF8;
+      --surface-soft: #F7EDE2;
+      --ink-primary: #2E231D;
+      --ink-secondary: #5E4E44;
+      --ink-muted: #8C7A6F;
+      --border-warm: rgba(182, 146, 122, 0.24);
+      --border-strong: rgba(182, 146, 122, 0.40);
+      --accent-coral: #E36452;
+      --accent-coral-deep: #C84A38;
+      --accent-coral-grad: linear-gradient(135deg, #EB7764 0%, #D95745 100%);
+      --accent-soft: #FDEEE8;
+      --accent-border: #F5CFC3;
+      --accent-sage: #3D8B6E;
+      --sage-soft: #E8F5EE;
+      --shadow-soft: 0 10px 28px -8px rgba(92, 58, 38, 0.09), 0 2px 8px rgba(92, 58, 38, 0.04);
+      --shadow-card: 0 18px 40px -12px rgba(92, 58, 38, 0.14), 0 4px 14px rgba(92, 58, 38, 0.05);
+      --shadow-float: 0 20px 50px -12px rgba(74, 44, 28, 0.20);
+      --radius-card: 24px;
+      --radius-inner: 16px;
       --radius-pill: 9999px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
-      --font-serif: "Songti SC", "Noto Serif SC", Georgia, serif;
+      --font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, sans-serif;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -35,119 +40,154 @@
       width: 100%;
       height: 100vh;
       height: 100dvh;
-      background: var(--bg-page);
-      color: var(--ink);
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(58% 44% at 12% 6%, rgba(255, 206, 184, 0.44) 0%, rgba(255, 206, 184, 0) 72%),
+        radial-gradient(52% 42% at 88% 12%, rgba(253, 226, 178, 0.40) 0%, rgba(253, 226, 178, 0) 74%),
+        radial-gradient(60% 48% at 50% 95%, rgba(244, 212, 228, 0.28) 0%, rgba(244, 212, 228, 0) 74%);
+      color: var(--ink-primary);
       font-family: var(--font-sans);
-      line-height: 1.55;
+      font-size: 14.5px;
+      font-weight: 500;
+      line-height: 1.62;
       -webkit-font-smoothing: antialiased;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
 
-    button, input, select, textarea { font-family: inherit; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
 
     /* Topbar */
     .topbar {
-      height: 54px;
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0 20px;
+      height: 62px;
+      background: rgba(255, 250, 245, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-warm);
+      padding: 0 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-shrink: 0;
       z-index: 40;
     }
-    .brand-group { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .brand-group { display: flex; align-items: center; gap: 11px; flex-shrink: 0; }
     .brand-monogram {
-      width: 28px; height: 28px; border-radius: 8px;
-      background: var(--accent); color: #FFF;
-      font-family: var(--font-serif); font-size: 14px; font-weight: 600;
+      width: 36px; height: 36px; border-radius: 12px;
+      background: var(--accent-coral-grad); color: #FFFFFF;
+      font-size: 17px; font-weight: 700; letter-spacing: 0.02em;
       display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 16px -4px rgba(217, 87, 69, 0.36);
     }
-    .brand-title { font-family: var(--font-serif); font-size: 16.5px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink); white-space: nowrap; }
-    .brand-sub { font-size: 11px; color: var(--ink-muted); letter-spacing: 0.1em; text-transform: uppercase; }
+    .brand-title { font-size: 18px; font-weight: 700; letter-spacing: 0.03em; color: var(--ink-primary); white-space: nowrap; }
+    .brand-sub { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0.05em; }
 
-    .top-tools { display: flex; align-items: center; gap: 7px; }
+    .top-tools { display: flex; align-items: center; gap: 9px; }
     .tool-btn {
-      appearance: none; border: 1px solid var(--border); background: var(--bg-surface);
-      color: var(--ink-2); font-size: 12.5px; padding: 5px 13px; border-radius: var(--radius-pill);
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-      transition: all 0.16s ease; white-space: nowrap;
+      appearance: none; border: 1px solid var(--border-warm); background: rgba(255, 255, 255, 0.86);
+      color: var(--ink-secondary); font-size: 13.5px; font-weight: 600; padding: 7px 16px;
+      border-radius: var(--radius-pill); cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+      box-shadow: 0 2px 8px rgba(92, 58, 38, 0.05); transition: all 0.18s ease; white-space: nowrap;
     }
-    .tool-btn:hover { border-color: var(--border-strong); color: var(--ink); }
-    .tool-btn.connected { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); font-weight: 500; }
-    .badge-count { font-size: 11px; color: var(--ink-muted); font-weight: 500; }
-    .backend-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sage); display: inline-block; }
+    .tool-btn:hover { background: #FFFFFF; border-color: var(--border-strong); color: var(--ink-primary); transform: translateY(-1px); }
+    .tool-btn.connected { border-color: #CBE3D6; background: #E8F5EE; color: #24634D; font-weight: 700; }
+    .backend-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-sage); box-shadow: 0 0 0 3px rgba(61, 139, 110, 0.18); display: inline-block; }
 
     /* Minimal Recipient Bar (Names Only + Hidden Profile Button) */
     .recipient-bar-wrap {
-      width: 100%; background: var(--bg-page); border-bottom: 1px solid var(--border);
+      width: 100%; background: rgba(251, 244, 236, 0.76);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(182, 146, 122, 0.16);
       flex-shrink: 0; z-index: 30;
     }
     .recipient-bar {
-      max-width: 780px; margin: 0 auto; height: 46px; padding: 0 18px;
+      max-width: 820px; margin: 0 auto; height: 52px; padding: 0 20px;
       display: flex; align-items: center; gap: 10px;
     }
-    .recipient-label { font-size: 11px; color: var(--ink-muted); letter-spacing: 0.08em; flex-shrink: 0; }
+    .recipient-label { font-size: 13px; font-weight: 700; color: var(--ink-muted); flex-shrink: 0; }
     .recipient-strip {
-      display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0;
-      overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;
+      overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 2px 0;
     }
     .recipient-strip::-webkit-scrollbar { display: none; }
     .name-pill {
-      appearance: none; flex-shrink: 0; background: var(--bg-surface);
-      border: 1px solid var(--border); color: var(--ink-2);
-      font-size: 12.5px; padding: 4px 13px; border-radius: var(--radius-pill);
-      cursor: pointer; transition: all 0.16s ease;
+      appearance: none; flex-shrink: 0; background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--border-warm); color: var(--ink-secondary);
+      font-size: 13.5px; font-weight: 600; padding: 6px 15px; border-radius: var(--radius-pill);
+      cursor: pointer; transition: all 0.18s ease;
     }
-    .name-pill:hover { border-color: var(--border-strong); color: var(--ink); }
-    .name-pill.active { background: var(--ink); border-color: var(--ink); color: #FFF; font-weight: 500; }
+    .name-pill:hover { background: #FFFFFF; border-color: var(--border-strong); color: var(--ink-primary); }
+    .name-pill.active {
+      background: var(--accent-coral-grad); border-color: transparent; color: #FFFFFF;
+      font-weight: 700; box-shadow: 0 5px 14px -4px rgba(217, 87, 69, 0.36);
+    }
     .btn-add-recipient {
-      width: 26px; height: 26px; border-radius: 50%; border: 1px dashed var(--border-strong);
-      background: transparent; color: var(--ink-muted); font-size: 14px; line-height: 1;
+      width: 30px; height: 30px; border-radius: 50%; border: 1.5px dashed rgba(217, 87, 69, 0.45);
+      background: #FDECE5; color: var(--accent-coral-deep); font-size: 16px; font-weight: 700; line-height: 1;
       display: inline-flex; align-items: center; justify-content: center;
       cursor: pointer; flex-shrink: 0; transition: all 0.16s ease;
     }
-    .btn-add-recipient:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .btn-add-recipient:hover { background: #FCE0D5; transform: scale(1.05); }
     .profile-toggle-btn {
-      appearance: none; border: 1px solid var(--border); background: var(--bg-surface);
-      color: var(--ink); font-size: 12px; font-weight: 500; padding: 4px 12px;
+      appearance: none; border: 1px solid var(--border-warm); background: rgba(255, 255, 255, 0.92);
+      color: var(--ink-primary); font-size: 13.5px; font-weight: 600; padding: 6px 14px;
       border-radius: var(--radius-pill); cursor: pointer; display: inline-flex;
-      align-items: center; gap: 5px; flex-shrink: 0; transition: all 0.16s ease;
+      align-items: center; gap: 6px; flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(92, 58, 38, 0.06); transition: all 0.18s ease;
     }
-    .profile-toggle-btn:hover { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+    .profile-toggle-btn:hover { background: #FFFFFF; border-color: var(--accent-coral); color: var(--accent-coral-deep); }
 
-    /* Centered Editorial Chat Shell */
+    /* Centered Warm Editorial Chat Shell */
     .chat-shell {
-      flex: 1; min-height: 0; width: 100%; max-width: 780px; margin: 0 auto;
+      flex: 1; min-height: 0; width: 100%; max-width: 820px; margin: 0 auto;
       display: flex; flex-direction: column; position: relative;
     }
     .chat-stream {
-      flex: 1; min-height: 0; overflow-y: auto; padding: 24px 18px 18px;
+      flex: 1; min-height: 0; overflow-y: auto; padding: 24px 20px 20px;
       display: flex; flex-direction: column; gap: 20px; scroll-behavior: smooth;
     }
-    .chat-stream::-webkit-scrollbar { width: 4px; }
-    .chat-stream::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+    .chat-stream::-webkit-scrollbar { width: 5px; }
+    .chat-stream::-webkit-scrollbar-thumb { background: rgba(182, 146, 122, 0.35); border-radius: 5px; }
 
     /* Welcome Hero */
-    .welcome-hero { margin: auto; max-width: 620px; width: 100%; text-align: center; padding: 20px 8px; animation: fadeUp 0.35s ease; }
-    .welcome-kicker {
-      display: inline-block; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
-      color: var(--accent); margin-bottom: 10px; font-weight: 600;
-    }
-    .welcome-hero h1 { font-family: var(--font-serif); font-size: 27px; font-weight: 600; color: var(--ink); margin-bottom: 10px; letter-spacing: 0.02em; }
-    .welcome-hero p { font-size: 13.5px; color: var(--ink-2); max-width: 480px; margin: 0 auto 26px; line-height: 1.7; }
-    .starter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
-    .starter-card {
-      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 18px;
-      padding: 14px 16px; cursor: pointer; transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    .welcome-hero {
+      margin: auto; max-width: 680px; width: 100%; text-align: center;
+      padding: 28px 24px 24px;
+      background: linear-gradient(165deg, rgba(255, 253, 249, 0.92) 0%, rgba(255, 244, 234, 0.80) 100%);
+      border: 1px solid rgba(245, 216, 204, 0.72);
+      border-radius: var(--radius-card);
       box-shadow: var(--shadow-soft);
+      animation: fadeUp 0.35s ease;
     }
-    .starter-card:hover { border-color: var(--accent-border); transform: translateY(-2px); box-shadow: var(--shadow-card); }
-    .starter-tag { font-size: 11px; color: var(--accent); letter-spacing: 0.04em; font-weight: 600; margin-bottom: 5px; display: flex; justify-content: space-between; }
-    .starter-text { font-size: 13px; color: var(--ink); line-height: 1.5; }
+    .welcome-kicker {
+      display: inline-block; padding: 5px 14px; border-radius: var(--radius-pill);
+      font-size: 12.5px; font-weight: 700; letter-spacing: 0.05em;
+      color: var(--accent-coral-deep); background: #FDE6DD; margin-bottom: 14px;
+    }
+    .welcome-hero h1 { font-size: 30px; font-weight: 700; color: var(--ink-primary); margin-bottom: 10px; line-height: 1.32; letter-spacing: -0.01em; }
+    .welcome-hero p { font-size: 15px; font-weight: 500; color: var(--ink-secondary); max-width: 520px; margin: 0 auto 24px; line-height: 1.7; }
+    .starter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; text-align: left; }
+    .starter-card {
+      display: flex; flex-direction: column; gap: 8px;
+      border-radius: 18px; padding: 15px 17px; cursor: pointer;
+      border: 1px solid var(--border-warm); box-shadow: var(--shadow-soft);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+    .starter-card:nth-child(1) { background: linear-gradient(165deg, #FFF8F4 0%, #FFF0E7 100%); border-color: #F5D5C8; }
+    .starter-card:nth-child(2) { background: linear-gradient(165deg, #FFFBF1 0%, #FDF3DC 100%); border-color: #EEDDB7; }
+    .starter-card:nth-child(3) { background: linear-gradient(165deg, #F3FAF6 0%, #E7F4EC 100%); border-color: #C8E2D4; }
+    .starter-card:nth-child(4) { background: linear-gradient(165deg, #FBF6FC 0%, #F4E9F7 100%); border-color: #E4D1EB; }
+    .starter-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
+    .starter-tag {
+      font-size: 12px; font-weight: 700; color: var(--ink-secondary);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .starter-card:nth-child(1) .starter-tag { color: #C24533; }
+    .starter-card:nth-child(2) .starter-tag { color: #9A5D12; }
+    .starter-card:nth-child(3) .starter-tag { color: #22614B; }
+    .starter-card:nth-child(4) .starter-tag { color: #76428A; }
+    .starter-text { font-size: 14px; font-weight: 500; color: var(--ink-primary); line-height: 1.55; }
 
     /* Messages */
     .msg-row { display: flex; width: 100%; animation: fadeUp 0.24s ease; }
@@ -156,127 +196,143 @@
     .msg-row.ai { justify-content: flex-start; }
     .msg-content { width: 100%; display: flex; flex-direction: column; gap: 12px; }
     .msg-row.user .msg-content { width: auto; max-width: 82%; }
-    .bubble { font-size: 14px; line-height: 1.65; }
+    .bubble { font-size: 14.5px; font-weight: 500; line-height: 1.65; word-break: break-word; }
     .bubble.user {
-      background: var(--ink); color: #FFF; padding: 11px 17px;
+      background: #3D2B24; color: #FFF9F5; padding: 12px 18px;
       border-radius: 20px 20px 6px 20px; box-shadow: var(--shadow-soft);
     }
     .bubble.ai {
-      background: var(--bg-surface); color: var(--ink); border: 1px solid var(--border);
-      padding: 13px 17px; border-radius: 18px 18px 18px 6px; box-shadow: var(--shadow-soft);
+      background: var(--surface); color: var(--ink-primary); border: 1px solid var(--border-warm);
+      padding: 14px 18px; border-radius: 20px 20px 20px 6px; box-shadow: var(--shadow-soft);
     }
 
-    /* Editorial Cards (Requirement / Guardrail / Delivery) */
+    /* Warm Cards (Requirement / Guardrail / Delivery) */
     .card {
-      background: var(--bg-surface); border: 1px solid var(--border);
-      border-radius: var(--radius-card); padding: 18px 20px; box-shadow: var(--shadow-soft);
+      background: var(--surface); border: 1px solid var(--border-warm);
+      border-radius: var(--radius-card); padding: 20px 22px; box-shadow: var(--shadow-card);
     }
     .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-    .card-title { font-size: 15px; font-weight: 600; color: var(--ink); letter-spacing: 0.01em; }
-    .pill-tag { font-size: 11px; color: var(--ink-muted); background: var(--bg-page); border: 1px solid var(--border); padding: 2px 10px; border-radius: var(--radius-pill); }
+    .card-title { font-size: 16.5px; font-weight: 700; color: var(--ink-primary); }
+    .pill-tag {
+      font-size: 12px; font-weight: 700; color: var(--accent-coral-deep);
+      background: #FFF0E8; border: 1px solid #F5D5C8; padding: 3px 11px; border-radius: var(--radius-pill);
+    }
 
     .slot-extracted {
-      background: var(--bg-page); border: 1px solid var(--border); border-radius: 14px;
-      padding: 10px 13px; margin-bottom: 14px; font-size: 12px; color: var(--ink-2);
+      background: #FAF3EB; border: 1px solid var(--border-warm); border-radius: var(--radius-inner);
+      padding: 12px 14px; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--ink-secondary);
     }
-    .slot-extracted-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .slot-known-chip { font-size: 11.5px; padding: 2px 9px; border-radius: var(--radius-pill); background: var(--bg-surface); border: 1px solid var(--border); color: var(--ink); }
-    .clarify-section { display: flex; flex-direction: column; gap: 11px; margin-bottom: 16px; }
-    .clarify-row { padding: 11px 13px; border-radius: 14px; background: var(--bg-page); border: 1px solid var(--border); }
-    .clarify-row.missing { border-color: var(--accent-border); background: #FFFDFC; }
-    .clarify-q { font-size: 12.5px; font-weight: 600; color: var(--ink); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-    .clarify-badge { font-size: 11px; font-weight: 500; color: var(--ink-muted); }
-    .clarify-badge.miss { color: var(--accent); }
-    .opt-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .slot-extracted-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+    .slot-known-chip {
+      font-size: 12.5px; font-weight: 600; padding: 4px 11px; border-radius: var(--radius-pill);
+      background: #FFFFFF; border: 1px solid var(--border-strong); color: var(--ink-primary);
+    }
+    .clarify-section { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+    .clarify-row { padding: 13px 15px; border-radius: var(--radius-inner); background: #FCF8F3; border: 1px solid var(--border-warm); }
+    .clarify-row.missing { border-color: #F4CFC0; background: #FFF7F3; }
+    .clarify-q { font-size: 14px; font-weight: 700; color: var(--ink-primary); margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; }
+    .clarify-badge { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: var(--radius-pill); background: #E9F4EE; color: #25684E; }
+    .clarify-badge.miss { background: #FDE5DC; color: #C24533; }
+    .opt-pills { display: flex; flex-wrap: wrap; gap: 7px; }
     .opt-pill {
-      appearance: none; font-size: 12px; padding: 5px 12px; border-radius: var(--radius-pill);
-      border: 1px solid var(--border); background: var(--bg-surface); color: var(--ink-2);
-      cursor: pointer; transition: all 0.15s ease;
+      appearance: none; font-size: 13px; font-weight: 600; padding: 6px 13px; border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong); background: #FFFFFF; color: var(--ink-secondary);
+      cursor: pointer; transition: all 0.16s ease;
     }
-    .opt-pill:hover { border-color: var(--border-strong); color: var(--ink); }
-    .opt-pill.selected { border-color: var(--ink); background: var(--ink); color: #FFF; font-weight: 500; }
-    .opt-pill.selected-coral { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .opt-pill:hover { border-color: var(--accent-coral); color: var(--accent-coral-deep); }
+    .opt-pill.selected {
+      border-color: transparent; background: var(--accent-coral-grad); color: #FFFFFF;
+      font-weight: 700; box-shadow: 0 3px 10px rgba(227, 100, 82, 0.25);
+    }
     .clarify-extra-input {
-      width: 100%; font-size: 12.5px; padding: 8px 12px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--bg-surface); color: var(--ink); outline: none;
+      width: 100%; font-size: 13.5px; font-weight: 500; padding: 9px 13px; border-radius: 13px;
+      border: 1px solid var(--border-strong); background: #FFFFFF; color: var(--ink-primary); outline: none;
     }
-    .clarify-extra-input:focus { border-color: var(--ink); }
+    .clarify-extra-input:focus { border-color: var(--accent-coral); }
 
-    .action-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 10px; }
     .btn-primary {
-      appearance: none; border: none; background: var(--accent); color: #FFF;
-      font-size: 13px; font-weight: 500; padding: 9px 20px; border-radius: var(--radius-pill);
-      cursor: pointer; transition: background 0.16s ease, transform 0.12s ease;
+      appearance: none; border: none; background: var(--accent-coral-grad); color: #FFFFFF;
+      font-size: 14px; font-weight: 700; padding: 10px 22px; border-radius: var(--radius-pill);
+      cursor: pointer; box-shadow: 0 5px 14px rgba(227, 100, 82, 0.28);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
-    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 7px 18px rgba(227, 100, 82, 0.35); }
     .btn-primary:active { transform: scale(0.985); }
     .btn-ghost {
-      appearance: none; border: 1px solid var(--border); background: var(--bg-surface);
-      color: var(--ink-2); font-size: 12.5px; padding: 8px 15px; border-radius: var(--radius-pill);
-      cursor: pointer; transition: all 0.15s ease;
+      appearance: none; border: 1px solid var(--border-strong); background: rgba(255, 255, 255, 0.82);
+      color: var(--ink-secondary); font-size: 13.5px; font-weight: 600; padding: 9px 16px;
+      border-radius: var(--radius-pill); cursor: pointer; transition: all 0.15s ease;
     }
-    .btn-ghost:hover { border-color: var(--border-strong); color: var(--ink); }
+    .btn-ghost:hover { background: #FFFFFF; border-color: var(--accent-coral); color: var(--ink-primary); }
 
     /* Guardrail */
-    .card-guardrail { border-color: var(--accent-border); background: linear-gradient(180deg, #FFFDFC 0%, #FFFFFF 100%); }
-    .guardrail-title { font-size: 14.5px; font-weight: 600; color: var(--accent); margin-bottom: 10px; }
-    .guardrail-reasons { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
-    .guardrail-item { font-size: 13px; color: var(--ink-2); padding: 9px 12px; border-radius: 12px; background: var(--accent-soft); border-left: 2.5px solid var(--accent); }
-    .guardrail-sim { font-size: 12.5px; color: var(--ink-muted); padding: 9px 12px; border-radius: 12px; background: var(--bg-page); margin-bottom: 14px; }
+    .card-guardrail { border-color: #F2CCC0; background: linear-gradient(160deg, #FFF7F4 0%, #FFFDFB 100%); }
+    .guardrail-title { font-size: 16px; font-weight: 700; color: #B83D2D; margin-bottom: 11px; }
+    .guardrail-reasons { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .guardrail-item {
+      font-size: 13.5px; font-weight: 500; color: var(--ink-primary); padding: 10px 13px;
+      border-radius: 13px; background: rgba(255, 255, 255, 0.85); border: 1px solid #F4DDD5;
+      border-left: 3px solid var(--accent-coral);
+    }
+    .guardrail-sim {
+      font-size: 13px; font-weight: 500; color: var(--ink-secondary); padding: 10px 13px;
+      border-radius: 13px; background: #FFF1EA; border: 1px dashed #E8B4A2; margin-bottom: 14px;
+    }
 
     /* Enhanced 4-Dimension Live Vibe Tuner */
-    .deck-wrap { width: 100%; max-width: 480px; margin: 0 auto; user-select: none; -webkit-user-select: none; }
+    .deck-wrap { width: 100%; max-width: 490px; margin: 0 auto; user-select: none; -webkit-user-select: none; display: flex; flex-direction: column; gap: 11px; }
     .vibe-tuner {
-      background: var(--bg-surface); border: 1px solid var(--border);
-      border-radius: 20px; padding: 15px 17px; margin-bottom: 14px;
-      box-shadow: var(--shadow-soft); display: flex; flex-direction: column; gap: 12px;
+      background: linear-gradient(170deg, #FFFBF7 0%, #FAF1E6 100%);
+      border: 1px solid var(--border-warm); border-radius: 20px; padding: 12px 15px;
+      box-shadow: var(--shadow-soft); display: flex; flex-direction: column; gap: 9px;
     }
     .tuner-header { display: flex; align-items: center; justify-content: space-between; }
-    .tuner-title { font-size: 12px; font-weight: 600; color: var(--ink); letter-spacing: 0.06em; }
-    .tuner-meta { font-size: 11px; color: var(--ink-muted); }
-    .tuner-seg-row { display: flex; align-items: center; gap: 10px; }
-    .tuner-seg-label { font-size: 11.5px; color: var(--ink-muted); width: 30px; flex-shrink: 0; }
+    .tuner-title { font-size: 13.5px; font-weight: 700; color: var(--ink-primary); letter-spacing: 0.03em; }
+    .tuner-meta { font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+    .tuner-seg-row { display: flex; align-items: center; gap: 9px; }
+    .tuner-seg-label { font-size: 12.5px; font-weight: 700; color: var(--ink-secondary); width: 30px; flex-shrink: 0; }
     .segmented-ctrl {
-      flex: 1; display: flex; background: var(--bg-page); padding: 3px;
-      border-radius: var(--radius-pill); gap: 2px; border: 1px solid var(--border);
+      flex: 1; display: flex; background: #EFE5D9; padding: 2.5px;
+      border-radius: var(--radius-pill); gap: 2px; border: 1px solid var(--border-warm);
     }
     .seg-btn {
       flex: 1; appearance: none; border: none; background: transparent;
-      font-size: 11.5px; color: var(--ink-2); padding: 5px 4px; border-radius: var(--radius-pill);
-      cursor: pointer; transition: all 0.16s ease; white-space: nowrap;
+      font-size: 12px; font-weight: 600; color: var(--ink-secondary); padding: 4.5px 4px;
+      border-radius: var(--radius-pill); cursor: pointer; transition: all 0.16s ease; white-space: nowrap;
     }
-    .seg-btn.active { background: var(--bg-surface); color: var(--ink); font-weight: 600; box-shadow: 0 2px 6px rgba(26, 22, 19, 0.07); }
-    .tuner-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-top: 2px; }
-    .slider-block { display: flex; flex-direction: column; gap: 6px; }
-    .slider-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--ink-2); }
+    .seg-btn.active { background: #FFFFFF; color: var(--accent-coral-deep); font-weight: 700; box-shadow: 0 2px 7px rgba(61, 43, 36, 0.11); }
+    .tuner-sliders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; padding-top: 1px; }
+    .slider-block { display: flex; flex-direction: column; gap: 5px; }
+    .slider-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: var(--ink-secondary); }
     .slider-val-pill {
-      font-size: 10.5px; font-weight: 500; color: #FFF; background: var(--ink);
-      padding: 1.5px 7px; border-radius: var(--radius-pill);
+      font-size: 11px; font-weight: 700; color: var(--accent-coral-deep); background: #FFFFFF;
+      border: 1px solid var(--border-warm); padding: 1.5px 8px; border-radius: var(--radius-pill);
     }
     .tuner-range {
-      -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
-      background: var(--border); border-radius: 4px; outline: none; cursor: pointer;
+      -webkit-appearance: none; appearance: none; width: 100%; height: 5px;
+      background: #E8DBD0; border-radius: 999px; outline: none; cursor: pointer;
     }
     .tuner-range::-webkit-slider-thumb {
-      -webkit-appearance: none; appearance: none; width: 19px; height: 19px; border-radius: 50%;
-      background: var(--accent); border: 3px solid #FFF;
-      box-shadow: 0 2px 8px rgba(224, 90, 71, 0.35); cursor: grab; transition: transform 0.14s ease;
+      -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--accent-coral-grad); border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(227, 100, 82, 0.38); cursor: grab; transition: transform 0.14s ease;
     }
     .tuner-range::-moz-range-thumb {
-      width: 17px; height: 17px; border-radius: 50%;
-      background: var(--accent); border: 3px solid #FFF;
-      box-shadow: 0 2px 8px rgba(224, 90, 71, 0.35); cursor: grab;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--accent-coral-grad); border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(227, 100, 82, 0.38); cursor: grab;
     }
     .tuner-range:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.12); }
 
-    /* Ultra-Silky Stacked Card Deck with Product Photography */
+    /* Ultra-Silky Soft-Tinted 5-Element Stacked Card Deck */
     .deck-stage {
-      position: relative; width: 100%; min-height: 445px; margin: 0 auto 10px;
+      position: relative; width: 100%; min-height: 455px; margin: 0 auto;
       perspective: 1100px; outline: none;
     }
     .deck-card {
-      position: absolute; inset: 0 0 auto 0; background: var(--bg-surface);
-      border: 1px solid var(--border); border-radius: var(--radius-card);
+      position: absolute; inset: 0 0 auto 0;
+      border: 1.5px solid var(--border-warm); border-radius: var(--radius-card);
       box-shadow: var(--shadow-card); overflow: hidden;
       transform-origin: 50% 85%;
       will-change: transform, opacity;
@@ -285,230 +341,274 @@
     .deck-card.is-top { cursor: grab; }
     .deck-card.is-top:active { cursor: grabbing; }
 
-    .card-photo-wrap {
-      aspect-ratio: 16 / 9; background: var(--bg-packshot); position: relative;
-      overflow: hidden; display: flex; align-items: center; justify-content: center;
+    /* 4 Soft Pastel Card Themes */
+    .card-tint-0 { background: linear-gradient(175deg, #FFF8F4 0%, #FFF0E7 100%); border-color: #F5D5C8; }
+    .card-tint-0 .card-price-pill { background: #FDE3D8; color: #C24533; }
+    .card-tint-0 .reason-dot { background: #E36452; }
+
+    .card-tint-1 { background: linear-gradient(175deg, #FFFBF2 0%, #FDF3DC 100%); border-color: #EEDDB7; }
+    .card-tint-1 .card-price-pill { background: #FAEBBE; color: #9A5D12; }
+    .card-tint-1 .reason-dot { background: #D98A2B; }
+
+    .card-tint-2 { background: linear-gradient(175deg, #F4FAF6 0%, #E7F4EC 100%); border-color: #C8E2D4; }
+    .card-tint-2 .card-price-pill { background: #D6EFE1; color: #22614B; }
+    .card-tint-2 .reason-dot { background: #3D8B6E; }
+
+    .card-tint-3 { background: linear-gradient(175deg, #FBF6FC 0%, #F4E9F7 100%); border-color: #E4D1EB; }
+    .card-tint-3 .card-price-pill { background: #EDDDF4; color: #76428A; }
+    .card-tint-3 .reason-dot { background: #9A60AE; }
+
+    .card-photo-wrap { padding: 11px 11px 0; }
+    .card-photo-frame {
+      aspect-ratio: 16 / 9; max-height: 205px; width: 100%; border-radius: 17px; overflow: hidden;
+      position: relative; background: #EFE6DC; display: flex; align-items: center; justify-content: center;
     }
     .card-photo {
-      width: 100%; height: 100%; object-fit: cover; opacity: 0;
-      transition: opacity 0.36s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0;
+      transition: opacity 0.34s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
     }
     .card-photo.loaded { opacity: 1; }
     .deck-card.is-top:hover .card-photo.loaded { transform: scale(1.025); }
     .photo-monogram {
-      font-family: var(--font-serif); font-size: 26px; letter-spacing: 0.16em;
-      color: var(--ink-muted); user-select: none;
+      font-size: 30px; font-weight: 700; letter-spacing: 0.14em;
+      color: rgba(61, 43, 36, 0.24); user-select: none;
     }
-    .photo-pills-left { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
-    .card-chip {
-      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      font-size: 11px; font-weight: 500; color: var(--ink); padding: 3px 10px;
-      border-radius: var(--radius-pill); border: 1px solid rgba(26, 26, 26, 0.05);
+    .card-chip.is-ai {
+      position: absolute; top: 10px; left: 10px;
+      background: var(--accent-coral-grad); color: #FFFFFF;
+      font-size: 11.5px; font-weight: 700; padding: 3.5px 10px;
+      border-radius: var(--radius-pill); box-shadow: 0 3px 10px rgba(217, 87, 69, 0.32);
     }
-    .card-chip.is-ai { background: var(--accent); color: #FFF; border-color: transparent; }
     .card-index {
-      position: absolute; top: 12px; right: 12px;
-      background: rgba(26, 26, 26, 0.72); backdrop-filter: blur(6px);
-      color: #FFF; font-size: 11px; font-weight: 500; padding: 3px 10px;
-      border-radius: var(--radius-pill); letter-spacing: 0.05em;
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      color: var(--ink-primary); font-size: 11.5px; font-weight: 700; padding: 3.5px 10px;
+      border-radius: var(--radius-pill); letter-spacing: 0.04em;
+      box-shadow: 0 2px 8px rgba(46, 35, 29, 0.10);
     }
 
-    .card-body { padding: 15px 18px 16px; display: flex; flex-direction: column; gap: 10px; }
-    .card-title { font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.38; }
-    .card-subtitle { font-size: 12.5px; color: var(--ink-muted); margin-top: -6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .metric-bars {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-      padding: 8px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    .card-body { padding: 13px 18px 16px; display: flex; flex-direction: column; gap: 9px; }
+    .card-name { font-size: 18px; font-weight: 700; color: var(--ink-primary); line-height: 1.35; }
+    .card-price-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .card-price-pill {
+      display: inline-flex; align-items: center; padding: 3.5px 12px;
+      border-radius: var(--radius-pill); font-size: 13px; font-weight: 700;
+      letter-spacing: 0.01em;
     }
-    .metric-col { display: flex; flex-direction: column; gap: 4px; }
-    .metric-label { font-size: 11px; color: var(--ink-muted); display: flex; justify-content: space-between; }
-    .metric-label span:last-child { color: var(--ink); font-weight: 600; }
-    .metric-track { height: 3px; background: var(--bg-packshot); border-radius: 2px; overflow: hidden; }
-    .metric-fill { height: 100%; border-radius: 2px; background: var(--ink); }
-    .metric-col:nth-child(2) .metric-fill { background: var(--accent); }
-    .metric-col:nth-child(3) .metric-fill { background: var(--sage); }
+    .card-intro {
+      font-size: 13.5px; font-weight: 500; color: var(--ink-secondary); line-height: 1.52;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .reasons-box {
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      border-radius: 15px; padding: 10px 14px;
+      display: flex; flex-direction: column; gap: 6px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .reason-item {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 13.5px; font-weight: 600; line-height: 1.44; color: var(--ink-primary);
+    }
+    .reason-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 6.5px; flex-shrink: 0; }
 
-    .rationale-list { display: flex; flex-direction: column; gap: 6px; }
-    .rationale-item { font-size: 12.5px; color: var(--ink-2); display: flex; align-items: flex-start; gap: 8px; line-height: 1.48; }
-    .dot-coral { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex-shrink: 0; }
-    .dot-sage { width: 5px; height: 5px; border-radius: 50%; background: var(--sage); margin-top: 7px; flex-shrink: 0; }
-
-    .card-actions { display: flex; align-items: center; gap: 8px; padding-top: 4px; cursor: default; }
+    .card-actions { display: flex; align-items: center; gap: 8px; padding-top: 2px; cursor: default; }
     .btn-cta {
-      flex: 1; appearance: none; border: none; background: var(--accent); color: #FFF;
-      font-size: 13px; font-weight: 500; padding: 9.5px 14px; border-radius: var(--radius-pill);
-      cursor: pointer; transition: background 0.16s ease, transform 0.12s ease;
+      flex: 1; appearance: none; border: none; background: var(--accent-coral-grad); color: #FFFFFF;
+      font-size: 14px; font-weight: 700; padding: 10px 16px; border-radius: var(--radius-pill);
+      cursor: pointer; box-shadow: 0 5px 14px rgba(227, 100, 82, 0.28);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
-    .btn-cta:hover { background: var(--accent-hover); }
+    .btn-cta:hover { transform: translateY(-1px); box-shadow: 0 7px 18px rgba(227, 100, 82, 0.36); }
     .btn-cta:active { transform: scale(0.985); }
     .btn-ghost-sm {
-      appearance: none; border: 1px solid var(--border); background: var(--bg-surface);
-      color: var(--ink-2); font-size: 12px; padding: 9px 13px; border-radius: var(--radius-pill);
-      cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+      appearance: none; border: 1px solid rgba(61, 43, 36, 0.15); background: rgba(255, 255, 255, 0.82);
+      color: var(--ink-secondary); font-size: 13px; font-weight: 600; padding: 9.5px 13px;
+      border-radius: var(--radius-pill); cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
     }
-    .btn-ghost-sm:hover { border-color: var(--border-strong); color: var(--ink); }
+    .btn-ghost-sm:hover { background: #FFFFFF; border-color: var(--accent-coral); color: var(--ink-primary); }
 
-    .deck-controls { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px; gap: 8px; }
+    .deck-controls { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px; gap: 10px; }
     .deck-nav-group { display: flex; align-items: center; gap: 10px; }
     .deck-nav-btn {
-      width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border);
-      background: var(--bg-surface); color: var(--ink); display: inline-flex;
-      align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;
+      width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--ink-primary); display: inline-flex;
+      align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: var(--shadow-soft); transition: all 0.15s ease;
     }
-    .deck-nav-btn:hover { border-color: var(--ink); }
-    .deck-dots { display: flex; align-items: center; gap: 5px; }
-    .deck-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--border-strong); cursor: pointer; transition: all 0.2s ease; }
-    .deck-dot.active { width: 18px; background: var(--accent); }
-    .deck-hint { font-size: 11px; color: var(--ink-muted); }
+    .deck-nav-btn:hover { border-color: var(--accent-coral); color: var(--accent-coral-deep); transform: translateY(-1px); }
+    .deck-dots { display: flex; align-items: center; gap: 6px; }
+    .deck-dot { width: 7px; height: 7px; border-radius: 999px; background: #DFD2C5; cursor: pointer; transition: all 0.2s ease; }
+    .deck-dot.active { width: 22px; background: var(--accent-coral); }
+    .deck-hint { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); }
 
     /* Delivery Pack */
-    .delivery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-    .delivery-panel { background: var(--bg-page); border: 1px solid var(--border); border-radius: 16px; padding: 13px 15px; }
-    .delivery-panel h4 { font-size: 12.5px; font-weight: 600; color: var(--ink); margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .delivery-panel p, .delivery-panel li { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
-    .delivery-panel ul { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
+    .delivery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .delivery-panel { background: #FCF7F1; border: 1px solid var(--border-warm); border-radius: var(--radius-inner); padding: 14px 16px; }
+    .delivery-panel h4 { font-size: 13.5px; font-weight: 700; color: var(--ink-primary); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .delivery-panel p, .delivery-panel li { font-size: 13.5px; font-weight: 500; color: var(--ink-secondary); line-height: 1.6; }
+    .delivery-panel ul { padding-left: 16px; display: flex; flex-direction: column; gap: 5px; }
     .greeting-card {
-      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 13px 15px; font-family: var(--font-serif); font-size: 13.5px; color: var(--ink); line-height: 1.75; margin-top: 6px;
+      background: linear-gradient(155deg, #FFF8F2 0%, #FFFDF9 100%); border: 1px solid #F2DCD0;
+      border-radius: 14px; padding: 14px 16px; font-size: 14.5px; font-weight: 500;
+      color: var(--ink-primary); line-height: 1.78; margin-top: 6px;
     }
-    .tone-tabs { display: flex; gap: 5px; }
-    .tone-tab { font-size: 11px; padding: 3px 9px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: var(--bg-surface); color: var(--ink-2); cursor: pointer; }
-    .tone-tab.active { background: var(--ink); color: #FFF; border-color: var(--ink); }
-    .btn-mini { font-size: 11px; padding: 3px 9px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: var(--bg-surface); color: var(--ink-2); cursor: pointer; }
-    .btn-mini:hover { border-color: var(--ink); color: var(--ink); }
+    .tone-tabs { display: flex; gap: 6px; }
+    .tone-tab {
+      font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong); background: #FFFFFF; color: var(--ink-secondary); cursor: pointer;
+    }
+    .tone-tab.active { background: #3D2B24; color: #FFF9F5; border-color: #3D2B24; }
+    .btn-mini {
+      font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong); background: #FFFFFF; color: var(--ink-secondary); cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-mini:hover { border-color: var(--accent-coral); color: var(--accent-coral-deep); background: #FFF4EE; }
 
     /* Floating Pill Composer */
     .composer-wrap {
-      padding: 8px 18px max(16px, env(safe-area-inset-bottom));
-      background: linear-gradient(180deg, rgba(250, 248, 246, 0) 0%, var(--bg-page) 28%);
+      padding: 8px 20px max(16px, env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(251, 244, 236, 0) 0%, var(--bg-canvas) 32%);
       flex-shrink: 0; display: flex; flex-direction: column; gap: 9px;
     }
     .quick-prompts {
-      display: flex; align-items: center; gap: 7px; overflow-x: auto;
+      display: flex; align-items: center; gap: 8px; overflow-x: auto;
       scrollbar-width: none; -webkit-overflow-scrolling: touch;
     }
     .quick-prompts::-webkit-scrollbar { display: none; }
     .chip {
-      flex-shrink: 0; appearance: none; font-size: 12px; padding: 5px 13px;
-      border-radius: var(--radius-pill); border: 1px solid var(--border);
-      background: var(--bg-surface); color: var(--ink-2); cursor: pointer; transition: all 0.16s ease;
+      flex-shrink: 0; appearance: none; font-size: 13px; font-weight: 600; padding: 6px 14px;
+      border-radius: var(--radius-pill); border: 1px solid var(--border-warm);
+      background: rgba(255, 255, 255, 0.86); color: var(--ink-secondary); cursor: pointer;
+      box-shadow: 0 2px 6px rgba(92, 58, 38, 0.04); transition: all 0.16s ease;
     }
-    .chip:hover { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+    .chip:hover { border-color: var(--accent-border); color: var(--accent-coral-deep); background: var(--accent-soft); }
     .input-bar {
-      background: var(--bg-surface); border: 1px solid var(--border);
+      background: #FFFFFF; border: 1.5px solid var(--border-strong);
       border-radius: var(--radius-pill); box-shadow: var(--shadow-card);
-      padding: 5px 6px 5px 18px; display: flex; align-items: center; gap: 10px;
+      padding: 6px 7px 6px 20px; display: flex; align-items: center; gap: 10px;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .input-bar:focus-within { border-color: var(--ink); box-shadow: var(--shadow-float); }
-    .input-bar input { flex: 1; min-width: 0; border: none; background: transparent; font-size: 14px; color: var(--ink); outline: none; }
+    .input-bar:focus-within { border-color: var(--accent-coral); box-shadow: var(--shadow-float); }
+    .input-bar input { flex: 1; min-width: 0; border: none; background: transparent; font-size: 14.5px; font-weight: 500; color: var(--ink-primary); outline: none; }
     .input-bar input::placeholder { color: var(--ink-muted); }
     .btn-send {
-      width: 36px; height: 36px; border-radius: 50%; border: none;
-      background: var(--ink); color: #FFF; display: inline-flex;
-      align-items: center; justify-content: center; cursor: pointer;
-      flex-shrink: 0; transition: background 0.16s ease;
+      width: 40px; height: 40px; border-radius: 50%; border: none;
+      background: var(--accent-coral-grad); color: #FFFFFF; display: inline-flex;
+      align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(227, 100, 82, 0.30); transition: transform 0.15s ease;
     }
-    .btn-send:hover { background: var(--accent); }
+    .btn-send:hover { transform: scale(1.05); }
 
     /* Slide-Over Profile Drawer (Hidden by Default) */
     .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(26, 22, 19, 0.36);
+      position: fixed; inset: 0; background: rgba(42, 29, 23, 0.34);
       backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
       z-index: 80; opacity: 0; visibility: hidden; transition: opacity 0.24s ease, visibility 0.24s ease;
     }
     .drawer-backdrop.open { opacity: 1; visibility: visible; }
     .profile-drawer {
-      position: fixed; top: 0; right: 0; bottom: 0; width: min(92vw, 380px);
-      background: var(--bg-surface); box-shadow: -12px 0 38px rgba(26, 22, 19, 0.14);
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(92vw, 390px);
+      background: var(--bg-canvas); border-left: 1px solid var(--border-warm);
+      box-shadow: -14px 0 40px rgba(42, 29, 23, 0.16);
       z-index: 81; transform: translateX(100%);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex; flex-direction: column;
     }
     .profile-drawer.open { transform: translateX(0); }
     .drawer-header {
-      padding: 16px 20px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 22px; border-bottom: 1px solid var(--border-warm);
+      background: var(--surface); display: flex; align-items: center; justify-content: space-between;
     }
-    .drawer-kicker { font-size: 10.5px; color: var(--ink-muted); letter-spacing: 0.1em; text-transform: uppercase; }
-    .drawer-title { font-family: var(--font-serif); font-size: 19px; font-weight: 600; color: var(--ink); margin-top: 2px; }
-    .drawer-body { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; }
-    .drawer-section { display: flex; flex-direction: column; gap: 8px; }
-    .drawer-label { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); letter-spacing: 0.05em; display: flex; justify-content: space-between; }
+    .drawer-kicker { font-size: 11.5px; font-weight: 700; color: var(--accent-coral-deep); letter-spacing: 0.06em; }
+    .drawer-title { font-size: 21px; font-weight: 700; color: var(--ink-primary); margin-top: 2px; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 15px; }
+    .drawer-section {
+      display: flex; flex-direction: column; gap: 9px; padding: 14px 15px;
+      border-radius: var(--radius-inner); background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-warm); box-shadow: 0 3px 10px rgba(92, 58, 38, 0.04);
+    }
+    .drawer-label { font-size: 13px; font-weight: 700; color: var(--ink-primary); display: flex; justify-content: space-between; align-items: center; }
     .drawer-env-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .drawer-select {
-      width: 100%; font-size: 12.5px; padding: 7px 10px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--bg-page); color: var(--ink); outline: none;
+      width: 100%; font-size: 13px; font-weight: 600; padding: 8px 11px; border-radius: 12px;
+      border: 1px solid var(--border-strong); background: #FFFBF7; color: var(--ink-primary); outline: none;
     }
-    .drawer-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .drawer-chips { display: flex; flex-wrap: wrap; gap: 7px; }
     .drawer-chip {
-      font-size: 12px; padding: 4px 10px; border-radius: var(--radius-pill);
-      background: var(--bg-page); border: 1px solid var(--border); color: var(--ink-2);
+      font-size: 12.5px; font-weight: 600; padding: 5px 11px; border-radius: var(--radius-pill);
+      background: #FAF3EB; border: 1px solid var(--border-warm); color: var(--ink-secondary);
       display: inline-flex; align-items: center; gap: 6px;
     }
-    .drawer-chip.is-taboo { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
-    .drawer-chip.is-owned { background: var(--sage-soft); border-color: #CDE2D8; color: var(--sage); }
-    .chip-del { border: none; background: none; color: inherit; cursor: pointer; font-size: 13px; opacity: 0.65; }
+    .drawer-chip.is-taboo { background: #FDECE5; border-color: #F5CFC3; color: #C24533; }
+    .drawer-chip.is-owned { background: #E6F5EC; border-color: #C5E2D3; color: #22614B; }
+    .chip-del { border: none; background: none; color: inherit; cursor: pointer; font-size: 14px; font-weight: 700; opacity: 0.7; }
     .chip-del:hover { opacity: 1; }
-    .drawer-add-form { display: flex; gap: 6px; }
+    .drawer-add-form { display: flex; gap: 7px; }
     .drawer-add-form input {
-      flex: 1; min-width: 0; font-size: 12.5px; padding: 7px 11px; border-radius: var(--radius-pill);
-      border: 1px solid var(--border); background: var(--bg-page); color: var(--ink); outline: none;
+      flex: 1; min-width: 0; font-size: 13px; font-weight: 500; padding: 8px 12px; border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong); background: #FFFDFB; color: var(--ink-primary); outline: none;
     }
-    .drawer-add-form input:focus { border-color: var(--ink); background: var(--bg-surface); }
+    .drawer-add-form input:focus { border-color: var(--accent-coral); background: #FFFFFF; }
     .drawer-add-form button {
-      border: none; background: var(--ink); color: #FFF; font-size: 12px;
-      padding: 6px 13px; border-radius: var(--radius-pill); cursor: pointer;
+      border: none; background: var(--accent-coral-grad); color: #FFFFFF; font-size: 12.5px; font-weight: 700;
+      padding: 7px 14px; border-radius: var(--radius-pill); cursor: pointer;
     }
     .drawer-footer {
-      padding: 12px 20px max(12px, env(safe-area-inset-bottom));
-      border-top: 1px solid var(--border); font-size: 11.5px; color: var(--ink-muted);
+      padding: 13px 20px max(13px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-warm); background: var(--surface);
+      font-size: 12px; font-weight: 600; color: var(--ink-muted);
       display: flex; justify-content: space-between; align-items: center;
     }
 
     /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(26, 22, 19, 0.4);
-      backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100;
+      position: fixed; inset: 0; background: rgba(42, 29, 23, 0.42);
+      backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 100;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--bg-surface); border-radius: var(--radius-card);
-      width: 460px; max-width: 92vw; max-height: 84vh; overflow-y: auto;
-      padding: 22px 24px; box-shadow: var(--shadow-float);
+      background: #FFFDF9; border: 1px solid var(--border-warm); border-radius: var(--radius-card);
+      width: 470px; max-width: 94vw; max-height: 85vh; overflow-y: auto;
+      padding: 24px 26px; box-shadow: var(--shadow-float);
     }
-    .modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 12px; font-weight: 500; color: var(--ink-2); margin-bottom: 5px; }
+    .modal h3 { font-size: 17.5px; font-weight: 700; color: var(--ink-primary); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--ink-secondary); margin-bottom: 6px; }
     .form-group input, .form-group select {
-      width: 100%; padding: 9px 12px; border-radius: 12px;
-      border: 1px solid var(--border); font-size: 13px; color: var(--ink); background: var(--bg-page); outline: none;
+      width: 100%; padding: 10px 13px; border-radius: 13px;
+      border: 1px solid var(--border-strong); font-size: 13.5px; font-weight: 500;
+      color: var(--ink-primary); background: #FCF8F3; outline: none;
     }
-    .form-group input:focus, .form-group select:focus { border-color: var(--ink); background: var(--bg-surface); }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-    .kb-item { padding: 11px 13px; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 8px; background: var(--bg-page); font-size: 12.5px; }
-    .kb-item-head { font-weight: 600; display: flex; justify-content: space-between; margin-bottom: 4px; gap: 8px; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--accent-coral); background: #FFFFFF; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 18px; }
 
     .toast {
       position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(16px);
-      background: var(--ink); color: #FFF; padding: 8px 18px; border-radius: var(--radius-pill);
-      font-size: 12.5px; opacity: 0; pointer-events: none; transition: all 0.24s ease; z-index: 200;
+      background: #3D2B24; color: #FFF9F5; padding: 9px 20px; border-radius: var(--radius-pill);
+      font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+      box-shadow: var(--shadow-float); transition: all 0.24s ease; z-index: 200;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media (max-width: 680px) {
-      .topbar { padding: 0 12px; }
+      .topbar { height: 56px; padding: 0 14px; }
       .brand-sub { display: none; }
-      .tool-btn { padding: 5px 10px; font-size: 12px; }
-      .recipient-bar { padding: 0 12px; gap: 8px; }
-      .chat-stream { padding: 16px 12px 12px; gap: 16px; }
-      .composer-wrap { padding: 6px 12px max(12px, env(safe-area-inset-bottom)); }
-      .welcome-hero h1 { font-size: 23px; }
+      .brand-monogram { width: 32px; height: 32px; font-size: 15px; }
+      .brand-title { font-size: 16.5px; }
+      .tool-btn { padding: 6px 12px; font-size: 12.5px; }
+      .recipient-bar { height: 48px; padding: 0 14px; gap: 8px; }
+      .chat-stream { padding: 16px 14px 14px; gap: 16px; }
+      .composer-wrap { padding: 6px 14px max(12px, env(safe-area-inset-bottom)); }
+      .welcome-hero { padding: 20px 16px 18px; }
+      .welcome-hero h1 { font-size: 24px; }
       .starter-grid, .delivery-grid { grid-template-columns: 1fr; }
       .tuner-sliders { grid-template-columns: 1fr; gap: 10px; }
-      .deck-stage { min-height: 468px; }
+      .card-name { font-size: 17.5px; }
+      .deck-stage { min-height: 495px; }
       .deck-hint { display: none; }
     }
   </style>
@@ -522,7 +622,6 @@
     </div>
     <div class="top-tools">
       <button class="tool-btn" id="newChatBtn" type="button">新对话</button>
-      <button class="tool-btn" id="openKbBtn" type="button">知识库 <span class="badge-count" id="kbCount"></span></button>
       <button class="tool-btn" id="openApiBtn" type="button">AI 接入</button>
     </div>
   </header>
@@ -533,7 +632,7 @@
       <div class="recipient-strip" id="recipientStrip"></div>
       <button class="btn-add-recipient" id="openNewModalBtn" type="button" title="新建档案" aria-label="新建档案">+</button>
       <button class="profile-toggle-btn" id="profileToggleBtn" type="button" aria-label="查看对象画像">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
         <span id="profileToggleLabel">画像</span>
       </button>
     </div>
@@ -546,7 +645,7 @@
       <div class="input-bar">
         <input type="text" id="chatInput" placeholder="直接描述你想送谁、什么场合，或想避开什么..." autocomplete="off" />
         <button class="btn-send" id="sendBtn" type="button" aria-label="发送">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         </button>
       </div>
     </div>
@@ -579,23 +678,15 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="kbModal">
-    <div class="modal" style="width:580px;">
-      <h3><span>礼知选品知识库</span><button class="btn-mini" type="button" onclick="closeModal('kbModal')">关闭</button></h3>
-      <div class="form-group"><input id="kbSearchInput" placeholder="输入关键词检索（如：南方、胶片、咖啡、领导）..." oninput="renderKbSearch()" /></div>
-      <div id="kbResults"></div>
-    </div>
-  </div>
-
   <div class="modal-backdrop" id="apiModal">
     <div class="modal">
       <h3><span>接入自定义 AI 模型</span><button class="btn-mini" type="button" onclick="closeModal('apiModal')">关闭</button></h3>
-      <p style="font-size:12.5px;color:var(--ink-2);margin-bottom:14px;line-height:1.6;">默认使用本地 RAG 知识库。接入任意 OpenAI 兼容接口后，每次推荐将实时生成专属礼案，并自动从互联网检索对应实物配图融入翻页卡片堆。</p>
+      <p style="font-size:13.5px;color:var(--ink-secondary);margin-bottom:15px;line-height:1.65;">默认使用内置智能检索。接入任意 OpenAI 兼容接口后，每次推荐将实时生成专属礼案，并自动匹配实物配图呈现在翻页卡片中。</p>
       <div class="form-group"><label>Base URL</label><input id="apiBaseUrl" value="https://api.deepseek.com/v1" /></div>
       <div class="form-group"><label>Model</label><input id="apiModel" value="deepseek-chat" /></div>
       <div class="form-group"><label>API Key（仅保存在当前会话内存）</label><input id="apiKey" type="password" placeholder="sk-..." /></div>
       <div class="modal-actions">
-        <button class="btn-ghost" type="button" onclick="clearApiConfig()">仅用本地 RAG</button>
+        <button class="btn-ghost" type="button" onclick="clearApiConfig()">仅用内置检索</button>
         <button class="btn-primary" type="button" onclick="saveApiConfig()">保存并启用</button>
       </div>
     </div>
@@ -611,169 +702,183 @@
       { id: 'R04', type: 'rule', title: '民俗禁忌与化解', tags: ['禁忌','避雷','钟','伞','梨','鞋'], summary: '忌钟表、伞、梨、白黄菊与带刺植物；亲密关系送鞋或厨刀可象征性收 1 元硬币化解。' },
       { id: 'R05', type: 'rule', title: '区域气候与空间规则', tags: ['南方','北方','湿冷','干冷','小户型','养宠'], summary: '南方湿冷重暖身防潮；北方暖气重无雾加湿；小户型严禁占台面大件与落灰摆件。' },
 
-      { id: 'G35', type: 'gift', relations: ['伴侣/对象'], regions: ['all','tier1_urban','south_humid','north_dry'], spaces: ['all','small_apt'], tier: '质感档',
+      { id: 'G35', type: 'gift', relations: ['伴侣/对象'], regions: ['all','tier1_urban','south_humid','north_dry'], spaces: ['all','small_apt'], tier: '质感档', priceRef: '¥300–600',
         tags: ['女友','对象','周年','纪念日','表带','苹果表','小众','独特'],
         imageQuery: '真皮 Apple Watch 表带 焦糖色',
         name: '独立设计师皮具 · 法式焦糖头层牛皮表带', route: '搭配已有物', sub: '把日常数码手表化作法式克制配饰，拒绝撞款',
         practicality: 72, emotion: 95, uniqueScore: 92,
-        briefReason: '每天抬手可见的高频轻奢细节，搭风衣毛衣极出片',
-        briefCompat: '精准适配已有 Apple Watch，绕开香水口红撞款雷区',
+        reasons: ['抬手可见的高频轻奢细节', '搭风衣毛衣温润显质感', '精准适配苹果表绝不撞款'],
+        briefReason: '抬手可见的高频轻奢细节',
+        briefCompat: '精准适配苹果表绝不撞款',
         spec: '核对 41mm/45mm 表壳尺寸，选星光金表扣与法式鞍具缝线。',
         sellerNote: '纪念日礼赠，请配齐丝带礼盒与手提袋，去除一切价格标签。',
         greetings: { warm: '谢谢你让这一年的每一天都有光，以后的分分秒秒也想陪你一起度过。', formal: '相伴一载，满心欢喜。愿这枚配饰伴你走过更多温柔时光。', casual: '纪念日快乐，以后抬手看时间的时候顺便想我一下。' },
         timing: '晚餐甜品上来时递出小盒，亲手帮对方换上表带。' },
 
-      { id: 'G39U', type: 'gift', relations: ['伴侣/对象','挚友/朋友'], regions: ['all','tier1_urban','north_dry','south_humid'], spaces: ['small_apt','all'], tier: '质感档',
+      { id: 'G39U', type: 'gift', relations: ['伴侣/对象','挚友/朋友'], regions: ['all','tier1_urban','north_dry','south_humid'], spaces: ['small_apt','all'], tier: '质感档', priceRef: '¥300–600',
         tags: ['女友','男友','对象','朋友','独特','复古','胶片','仪式感','回忆','小众'],
         imageQuery: '柯达 H35N 半格复古胶片相机',
         name: '半格复古胶片机（柯达 Ektar H35N）礼盒', route: '慢浪漫记忆', sub: '一卷胶片拍 72 张双人拼格故事，把惊喜延续到冲洗那天',
         practicality: 64, emotion: 97, uniqueScore: 96,
-        briefReason: '比拍立得更文艺克制，自带慢影像仪式感',
-        briefCompat: '轻便不占小户型空间，与手机摄影情绪互补',
+        reasons: ['一卷拍 72 张双人慢影像', '比拍立得更文艺克制', '机身轻巧不占小户型空间'],
+        briefReason: '一卷拍 72 张双人慢影像',
+        briefCompat: '机身轻巧不占小户型空间',
         spec: '选鼠尾草绿或奶油白配色，提前配好 2 卷 400 度负片与电池。',
         sellerNote: '主机与胶卷请合装进礼盒，去除一切价签与单据。',
         greetings: { warm: '这卷胶片可以拍 72 张，想和你一起慢慢把接下来的春夏秋冬装进去。', formal: '愿我们把每一个平凡又珍贵的瞬间，认真定格在光影里。', casual: '以后出门玩不许只用手机了，这卷胶片归我们一人拍一半。' },
         timing: '提前装好电池与第一卷胶片，见面即拍下第一张合影。' },
 
-      { id: 'G52U', type: 'gift', relations: ['伴侣/对象','挚友/朋友'], regions: ['tier1_urban','south_humid','north_dry','all'], spaces: ['small_apt','all'], tier: '质感档',
+      { id: 'G52U', type: 'gift', relations: ['伴侣/对象','挚友/朋友'], regions: ['tier1_urban','south_humid','north_dry','all'], spaces: ['small_apt','all'], tier: '质感档', priceRef: '¥400–800',
         tags: ['闺蜜','女友','对象','朋友','独特','小众','体验','手作','陶艺','银戒'],
-        imageQuery: '手工银戒 陶艺手作体验 工作室',
+        imageQuery: '手工银戒指 定制 礼盒 极简',
         name: '城市独立工坊双人手作体验（银戒 / 陶艺）', route: '零落灰体验', sub: '给什么都不缺的人，送一段亲手完成作品的共同下午',
         practicality: 56, emotion: 98, uniqueScore: 98,
-        briefReason: '彻底告别敷衍实物，自带独一无二的共同记忆',
-        briefCompat: '零尺码与重复风险，完全不占租房空间',
+        reasons: ['告别敷衍实物自带共同记忆', '亲手制作独一无二的作品', '零尺码风险且完全不占地'],
+        briefReason: '告别敷衍实物自带共同记忆',
+        briefCompat: '零尺码风险且完全不占地',
         spec: '预约口碑独立工作室，自制硫酸纸邀请函配火漆印章递出。',
         sellerNote: '提前确认成品刻字与邮寄周期。',
         greetings: { warm: '觉得现成商品都配不上你的特别，周末把时间空出来，一起做一件全世界只有一件的东西。', casual: '周末工坊位子订好了，带上人来就行。', formal: '愿这段共同创造的时光，成为长久珍藏的记忆。' },
         timing: '提前一周确认周末档期，以手写实体邀请函递出。' },
 
-      { id: 'G36U', type: 'gift', relations: ['伴侣/对象','挚友/朋友'], regions: ['all','tier1_urban','south_humid'], spaces: ['small_apt','all'], tier: '质感档',
+      { id: 'G36U', type: 'gift', relations: ['伴侣/对象','挚友/朋友'], regions: ['all','tier1_urban','south_humid'], spaces: ['small_apt','all'], tier: '质感档', priceRef: '¥300–600',
         tags: ['女友','对象','闺蜜','独特','小众','香氛','东方','木质'],
         imageQuery: '黄铜固态香膏 木质小众香氛 礼盒',
         name: '小众沙龙东方木质调固态香膏', route: '嗅觉记忆', sub: '避开商业撞香，一缕安静克制的雪松茶香随身可带',
         practicality: 70, emotion: 95, uniqueScore: 95,
-        briefReason: '黄铜陶瓷随身盒质感极佳，通勤补香低调克制',
-        briefCompat: '与花果调商业香昼夜互补，养宠家庭可先核查成分',
+        reasons: ['黄铜随身盒触感温润高级', '雪松茶调小众克制不撞香', '随身通勤补香轻便隐蔽'],
+        briefReason: '雪松茶调小众克制不撞香',
+        briefCompat: '随身通勤补香轻便隐蔽',
         spec: '选雪松、焚香或雨后青苔等木质茶调，配复古黄铜盒。',
         sellerNote: '附定制署名标签，去除价格清单。',
         greetings: { warm: '不想送满大街都能闻到的味道，这缕安静的木质香气很像和你在一起时的安心感。', formal: '愿这缕克制的香气，替我收藏独一无二的记忆。', casual: '这抹专属味道就归你了，绝不撞香。' },
         timing: '附一张简短手写卡片，说明为什么这个气味像对方。' },
 
-      { id: 'G45', type: 'gift', relations: ['挚友/朋友','伴侣/对象'], regions: ['all','tier1_urban','south_humid','north_dry'], spaces: ['small_apt','all'], tier: '质感档',
+      { id: 'G45', type: 'gift', relations: ['挚友/朋友','伴侣/对象'], regions: ['all','tier1_urban','south_humid','north_dry'], spaces: ['small_apt','all'], tier: '质感档', priceRef: '¥300–700',
         tags: ['朋友','死党','咖啡','磨豆机','小户型','乔迁','补全','实用','手冲'],
         imageQuery: '泰摩 手摇咖啡磨豆机 极简',
         name: '泰摩 / 1Zpresso 掌心便携磨豆机＋单品豆', route: '精准补缺', sub: '占地不到一只马克杯大小，补齐手冲咖啡最后一块拼图',
         practicality: 96, emotion: 84, uniqueScore: 84,
-        briefReason: '30 秒现磨告别咖啡粉氧化，极度适配 50 平小户型',
-        briefCompat: '精准补全已有手冲壶，不与台面厨电冲突',
+        reasons: ['30 秒现磨锁住咖啡豆原香', '掌心大小极省小户型台面', '精准补齐已有手冲壶装备'],
+        briefReason: '30 秒现磨锁住咖啡豆原香',
+        briefCompat: '精准补齐已有手冲壶装备',
         spec: '选高精度 CNC 金属磨芯，配两包 100g 近期新鲜烘焙豆。',
         sellerNote: '外箱整洁即可，附豆子烘焙日期标签。',
         greetings: { casual: '乔迁大喜，看你那套手冲壶一直缺个好搭档，以后周末来蹭现磨咖啡。', warm: '恭喜住进新家，挑了个不占地但能拉满早咖幸福感的小家伙。', formal: '贺乔迁之喜，愿新居常伴咖啡浓香与自在时光。' },
         timing: '去新家温居吃饭时连同新鲜咖啡豆一起带去。' },
 
-      { id: 'G49U', type: 'gift', relations: ['挚友/朋友','伴侣/对象'], regions: ['all','tier1_urban','south_humid','north_dry'], spaces: ['small_apt','all'], tier: '质感档',
+      { id: 'G49U', type: 'gift', relations: ['挚友/朋友','伴侣/对象'], regions: ['all','tier1_urban','south_humid','north_dry'], spaces: ['small_apt','all'], tier: '质感档', priceRef: '¥400–900',
         tags: ['朋友','死党','对象','小众','独特','音箱','黑胶','爵士','独居','乔迁'],
         imageQuery: '马歇尔 复古桌面蓝牙音箱 极简',
         name: '复古桌面蓝牙音箱 / 迷你黑胶造型音响', route: '空间氛围', sub: '拒绝落灰摆件，把独居小屋变成深夜爵士客厅',
         practicality: 78, emotion: 93, uniqueScore: 90,
-        briefReason: '手掌大小不占桌面，声音与设计感兼备',
-        briefCompat: '无尺码与忌口风险，天然融入书桌与咖啡角',
+        reasons: ['手掌大小不占书桌空间', '复古造型兼顾音质与氛围', '无尺码忌口百搭独居角落'],
+        briefReason: '复古造型兼顾音质与氛围',
+        briefCompat: '无尺码忌口百搭独居角落',
         spec: '选胡桃木、哑光墨绿或金属拨杆款，支持蓝牙 5.3。',
         sellerNote: '配完整原装礼盒，去除价格标签。',
         greetings: { casual: '乔迁大喜，以后你这小屋就是圈子里最有格调的深夜据点了。', warm: '恭喜拥有自己的小宇宙，愿好音乐与松弛感常伴新家。', formal: '恭贺乔迁，愿新居常有余音绕梁。' },
         timing: '温居聚会现场连上蓝牙放一首共同喜欢的歌。' },
 
-      { id: 'G46', type: 'gift', relations: ['挚友/朋友','伴侣/对象'], regions: ['all','tier1_urban','north_dry','south_humid'], spaces: ['small_apt','all'], tier: '轻礼档',
+      { id: 'G46', type: 'gift', relations: ['挚友/朋友','伴侣/对象'], regions: ['all','tier1_urban','north_dry','south_humid'], spaces: ['small_apt','all'], tier: '轻礼档', priceRef: '¥150–300',
         tags: ['死党','男友','游戏','PS5','Switch','屏幕挂灯','收纳','实用'],
         imageQuery: '胡桃木 游戏手柄支架 桌面屏幕挂灯',
         name: '无反光屏幕挂灯 / 胡桃木手柄收纳充电座', route: '零占地升级', sub: '挂在屏幕顶部零占地，让深夜游戏角清爽护眼',
         practicality: 94, emotion: 84, uniqueScore: 80,
-        briefReason: '夜间开黑不伤眼，手柄随手归位即充电',
-        briefCompat: '精准适配已有主机，不与桌面台灯抢空间',
+        reasons: ['挂屏顶部零占地护眼防反光', '手柄随手归位自动补电', '精准升级现有主机桌面'],
+        briefReason: '挂屏顶部零占地护眼防反光',
+        briefCompat: '手柄随手归位自动补电',
         spec: '选非对称光路无反光挂灯，或带过充保护胡桃木底座。',
         sellerNote: '检查配件齐全，去除价格标签。',
         greetings: { casual: '拯救一下总找不着充电线的手柄，晚上开黑记得留个位。', warm: '给你的热爱升个级，祝每天下班都能痛快放松。', formal: '一点实用小装备，愿闲暇时光尽兴舒心。' },
         timing: '聚会或温居时带去，5 分钟帮对方装好试效果。' },
 
-      { id: 'G01', type: 'gift', relations: ['领导/客户'], regions: ['all','north_dry','south_humid','tier1_urban'], spaces: ['office','all'], tier: '质感档',
+      { id: 'G01', type: 'gift', relations: ['领导/客户'], regions: ['all','north_dry','south_humid','tier1_urban'], spaces: ['office','all'], tier: '质感档', priceRef: '¥300–600',
         tags: ['领导','客户','茶','办公','品茗杯','景德镇','体面','合规'],
         imageQuery: '景德镇 青釉单人品茗杯 礼盒',
         name: '景德镇手作 · 青釉单人办公品茗杯', route: '清雅合规', sub: '工艺审美克制得体，办公桌独享的高频雅器',
         practicality: 86, emotion: 78, uniqueScore: 76,
-        briefReason: '开会间隙在办公桌直接泡茶，高频顺手且显品位',
-        briefCompat: '若对方已收到大量茶叶礼盒，送杯避重又完美搭配',
+        reasons: ['开会间隙随时泡茶高频顺手', '青釉素雅克制显审美品位', '避开重复茶礼又百搭好茶'],
+        briefReason: '开会间隙随时泡茶高频顺手',
+        briefCompat: '避开重复茶礼又百搭好茶',
         spec: '选 180-220ml 影青或汝窑开片釉色，附素雅桐木盒。',
         sellerNote: '职场赠礼，务必去除一切价格标签与宣传单。',
         greetings: { formal: '您好，节令将至。平日承蒙指点，寻得一只素雅品茗杯配您常喝的好茶，祝安康顺遂。', warm: '希望这只趁手的小杯子能陪您在忙碌间隙慢下来喝口热茶。', casual: '过节好，挑了个不占地又衬书桌气质的小杯子，配好茶正好。' },
         timing: '节前 3-5 天下班前从容递上，淡化价格。' },
 
-      { id: 'G03', type: 'gift', relations: ['领导/客户'], regions: ['all','tier1_urban','north_dry'], spaces: ['office','all'], tier: '质感档',
+      { id: 'G03', type: 'gift', relations: ['领导/客户'], regions: ['all','tier1_urban','north_dry'], spaces: ['office','all'], tier: '质感档', priceRef: '¥300–800',
         tags: ['领导','客户','小众','非遗','大漆','螺钿','文创','镇纸','合规'],
         imageQuery: '非遗大漆 螺钿镇纸 书签礼盒',
         name: '非遗大漆螺钿 · 案头镇纸与黄铜书签', route: '文化格调', sub: '跳出烟酒茶老套路，用东方工艺拉开审美层级',
         practicality: 58, emotion: 91, uniqueScore: 93,
-        briefReason: '压纸陈设自带沉稳气场，可公开摆放零合规负担',
-        briefCompat: '与商务钢笔天然兼容，零忌口与合规压力',
+        reasons: ['跳出烟酒茶彰显东方工艺', '案头可公开陈设零合规压力', '与商务钢笔书桌天然契合'],
+        briefReason: '案头可公开陈设零合规压力',
+        briefCompat: '与商务钢笔书桌天然契合',
         spec: '选深玄色大漆配细密天然螺钿款，附工艺折页。',
         sellerNote: '检查盒面无压痕，箱内切勿放置发票或价格单。',
         greetings: { formal: '您好，寻得一件非遗工艺案头小物，觉与您沉稳气度甚合，敬贺佳节顺遂。', warm: '偶然看到这件非遗手作觉得很有韵味，想来很衬您的书桌。', casual: '过节好，淘了件有意思的非遗小物件，给书桌添点雅致。' },
         timing: '节前一周或项目收尾时私下递送。' },
 
-      { id: 'G17', type: 'gift', relations: ['父母/长辈'], regions: ['south_humid','north_dry','hometown','all'], spaces: ['family_home','all'], tier: '质感档',
+      { id: 'G17', type: 'gift', relations: ['父母/长辈'], regions: ['south_humid','north_dry','hometown','all'], spaces: ['family_home','all'], tier: '质感档', priceRef: '¥300–600',
         tags: ['父母','妈妈','老妈','长辈','泡脚','足浴盆','南方','湿冷','实用'],
         imageQuery: '折叠恒温足浴盆 物理按键 泡脚桶',
         name: '大字体物理按键 · 恒温免弯腰折叠足浴盆', route: '零门槛刚需', sub: '插电一按即恒温，不用连手机 App，长辈真正天天用',
         practicality: 98, emotion: 82, uniqueScore: 68,
-        briefReason: '底部排水管加万向轮免弯腰，南方湿冷天睡前刚需',
-        briefCompat: '纯物理大按键零学习门槛，糖尿病足部异常者慎用高温',
+        reasons: ['纯物理大按键长辈一看就会', '底部排水配滑轮倒水免弯腰', '南方湿冷夜睡前暖身刚需'],
+        briefReason: '纯物理大按键长辈一看就会',
+        briefCompat: '底部排水配滑轮倒水免弯腰',
         spec: '选带底部排水管、万向轮、大字物理按键款，避开触屏与小程序款。',
         sellerNote: '长辈礼赠，请务必去除箱内一切价签与金额单据。',
         greetings: { warm: '平时看您晚上腿脚容易凉，这个按一下就恒温、倒水不用弯腰，天凉了每天舒舒服服泡泡脚。', casual: '生日快乐，赶上活动拿的实惠好货，别心疼钱，每天用起来。', formal: '祝身体健康，岁岁暖意相伴。' },
         timing: '提前帮长辈拆箱试好水温与排水，淡化价格。' },
 
-      { id: 'G18', type: 'gift', relations: ['父母/长辈'], regions: ['south_humid','hometown','all'], spaces: ['family_home','all'], tier: '轻礼档',
+      { id: 'G18', type: 'gift', relations: ['父母/长辈'], regions: ['south_humid','hometown','all'], spaces: ['family_home','all'], tier: '轻礼档', priceRef: '¥150–300',
         tags: ['父母','妈妈','老妈','保暖','披肩','冷','南方','湿冷','实用'],
         imageQuery: '石墨烯 护肩电热披肩 驼色',
         name: '石墨烯 3 秒速热 · 可机洗护肩电热披肩', route: '南方暖身', sub: '看电视往肩上一披即暖，比电热毯更灵活安全',
         practicality: 96, emotion: 84, uniqueScore: 76,
-        briefReason: '专治南方无暖气客厅肩背发凉，三档拨钮一推即热',
-        briefCompat: '2 小时自动断电且支持拆线机洗，长辈放心用',
+        reasons: ['专治南方客厅晚上肩背发凉', '三档拨钮一推即热零门槛', '定时断电且支持拆线机洗'],
+        briefReason: '专治南方客厅晚上肩背发凉',
+        briefCompat: '定时断电且支持拆线机洗',
         spec: '选驼色或浅咖耐脏配色，确认具备过热断电保护。',
         sellerNote: '送长辈使用，去除一切价格标签与单据。',
         greetings: { warm: '听您说晚上看电视肩背发凉，这个披着软乎又安全，还能直接机洗。', casual: '以后窝沙发披上这个比热水袋省事多了，放心用不费电。', formal: '愿这份暖意常伴左右，身安体健。' },
         timing: '当晚亲手帮长辈披上试温度，3 秒教会拨钮。' },
 
-      { id: 'G24', type: 'gift', relations: ['父母/长辈'], regions: ['all','hometown','north_dry','south_humid'], spaces: ['family_home','all'], tier: '质感档',
+      { id: 'G24', type: 'gift', relations: ['父母/长辈'], regions: ['all','hometown','north_dry','south_humid'], spaces: ['family_home','all'], tier: '质感档', priceRef: '¥400–800',
         tags: ['父母','妈妈','老妈','异地','相框','全家福','情绪价值','独特'],
         imageQuery: '胡桃木 电子相框 极简',
         name: '预装全家福的胡桃木云端电子相框', route: '异地陪伴', sub: '所有设置由你提前完成，爸妈插电即看你的日常近况',
         practicality: 74, emotion: 98, uniqueScore: 90,
-        briefReason: '手机随时远程静默推图，客厅抬头就能看见全家近况',
-        briefCompat: '送出前由子女先连网装满 50 张合影，老人零操作',
+        reasons: ['子女提前配网长辈零操作', '手机随时远程静默推送近照', '客厅抬头可见全家温暖回忆'],
+        briefReason: '手机随时远程静默推送近照',
+        briefCompat: '子女提前配网长辈零操作',
         spec: '选 10 寸胡桃木实体边框高清屏，支持远程推图。',
         sellerNote: '请加固防摔包装，勿放价格清单。',
         greetings: { warm: '里面存好了我们这几年的合影，以后拍到好看的风景都会直接出现在客厅陪你们。', casual: '以后不用费劲翻手机找照片了，客厅抬头就能看见。', formal: '愿一家人的美好时光常伴眼前，健康喜乐。' },
         timing: '插电瞬间自动轮播合影，仪式感最足。' },
 
-      { id: 'G68H', type: 'gift', relations: ['父母/长辈','挚友/朋友','伴侣/对象'], regions: ['north_dry'], spaces: ['all','small_apt','family_home'], tier: '质感档',
+      { id: 'G68H', type: 'gift', relations: ['父母/长辈','挚友/朋友','伴侣/对象'], regions: ['north_dry'], spaces: ['all','small_apt','family_home'], tier: '质感档', priceRef: '¥300–700',
         tags: ['北方','干冷','暖气','加湿器','无雾','实用','健康','乔迁'],
         imageQuery: '无雾冷蒸发加湿器 极简白色',
         name: '冷蒸发无雾静音加湿器（暖气季刚需）', route: '北方解燥', sub: '整夜静音把湿度稳在 50%，无白粉不挑水质',
         practicality: 97, emotion: 78, uniqueScore: 72,
-        briefReason: '解决北方供暖房口干起静电痛点，睡眠低噪运行',
-        briefCompat: '冷蒸发无白粉，对鼻炎、母婴及养宠家庭友好',
+        reasons: ['专解北方暖气房口干与静电', '冷蒸发无白粉不挑水质', '睡眠级低噪整夜舒适保湿'],
+        briefReason: '专解北方暖气房口干与静电',
+        briefCompat: '冷蒸发无白粉不挑水质',
         spec: '选可拆洗水箱加抗菌滤网，严禁老式超声波白雾款。',
         sellerNote: '送礼使用，请勿放价签。',
         greetings: { warm: '北方供暖后屋里太干了，放卧室晚上开着静音又不挑水，醒来嗓子舒服很多。', casual: '北方过冬续命好物安排上，告别静电。', formal: '冬日干燥，一点贴心实用小物，祝起居舒心。' },
         timing: '入冬供暖前后或乔迁新居时送出最应景。' },
 
-      { id: 'G68S', type: 'gift', relations: ['父母/长辈','挚友/朋友','伴侣/对象'], regions: ['south_humid'], spaces: ['small_apt','family_home','all'], tier: '质感档',
+      { id: 'G68S', type: 'gift', relations: ['父母/长辈','挚友/朋友','伴侣/对象'], regions: ['south_humid'], spaces: ['small_apt','family_home','all'], tier: '质感档', priceRef: '¥300–700',
         tags: ['南方','梅雨','湿冷','烘干','毛巾架','除湿','实用','乔迁'],
         imageQuery: '极简电热毛巾架 免打孔 白色',
         name: '免打孔恒温电热毛巾架 / 便携折叠烘干机', route: '梅雨防潮', sub: '南方回南天毛巾发潮、衣物晒不干的真实痛点解药',
         practicality: 96, emotion: 80, uniqueScore: 80,
-        briefReason: '阴雨天洗完澡随时用上温热干爽毛巾，小空间零破坏',
-        briefCompat: '免打孔插电适配租房小户型，先确认对方无大型烘干机',
+        reasons: ['专治南方回南天毛巾发潮', '免打孔插电适配租房小户型', '定时温控洗完随时用热毛巾'],
+        briefReason: '专治南方回南天毛巾发潮',
+        briefCompat: '免打孔插电适配租房小户型',
         spec: '选免打孔插电款或折叠烘衣机，带定时断电温控。',
         sellerNote: '去除价格单，检查配件齐全。',
         greetings: { warm: '南方梅雨季和冬天毛巾总潮乎乎的，这个插电就能烘干还暖手，小巧不占地。', casual: '回南天续命好物，再也不用担心内衣袜子晾不干了。', formal: '一点应季实用小物，愿新居干爽舒心。' },
@@ -875,7 +980,6 @@
     }
 
     function renderRecipientBar() {
-      document.getElementById('kbCount').textContent = RAG_KB.length;
       const active = getActiveProfile();
       recipientStrip.innerHTML = '';
       PROFILES.forEach(p => {
@@ -1109,14 +1213,81 @@
       return 'quality';
     }
 
+    function inferPriceRef(tier) {
+      const t = String(tier || '').trim().replace(/[~—\-]/g, '–');
+      if (t.includes('轻礼') && t.includes('质感')) return '¥200–500';
+      if (t.includes('质感') && t.includes('重礼')) return '¥600–1,500';
+      if (t.includes('奢享')) return '¥3,000+';
+      if (t.includes('重礼')) return '¥1,000–3,000';
+      if (t.includes('轻礼')) return '¥100–300';
+      if (t.includes('质感')) return '¥300–800';
+      return '¥300–800';
+    }
+
+    function cleanConciseReason(text) {
+      if (!text) return '';
+      let s = String(text)
+        .replace(/\*\*/g, '')
+        .replace(/[`~～•·]/g, '')
+        .replace(/^[0-9]+[.、)\s]+/, '')
+        .replace(/^[-–—:：\s]+/, '')
+        .replace(/(?:避坑|兼容|适配|理由|推荐)[：:]\s*/, '')
+        .replace(/[。！!？?；;，,、.…]+$/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!s || s.length < 4) return '';
+      if (s.length < 20) return s;
+      const clauses = s.split(/[，,；;。！!？?]/).map(c => c.trim()).filter(Boolean);
+      for (const c of clauses) {
+        if (c.length >= 5 && c.length < 20) return c;
+      }
+      let cut = s.slice(0, 18);
+      const lastSpace = cut.lastIndexOf(' ');
+      if (lastSpace >= 10) cut = cut.slice(0, lastSpace);
+      return cut.replace(/[，,、的了在和与及着]+$/, '').trim() || s.slice(0, 18);
+    }
+
+    function buildConciseReasons(gift) {
+      const g = gift || {};
+      const result = [];
+      const seen = new Set();
+      const pushReason = (rawText) => {
+        const cleaned = cleanConciseReason(rawText);
+        if (!cleaned || cleaned.length >= 20 || seen.has(cleaned)) return;
+        seen.add(cleaned);
+        result.push(cleaned);
+      };
+      if (Array.isArray(g.reasons) && g.reasons.length > 0) {
+        g.reasons.forEach(item => { if (result.length < 3) pushReason(item); });
+      }
+      if (result.length < 2) {
+        [g.briefReason, g.briefCompat, g.usage, g.compat].forEach(field => {
+          if (!field || result.length >= 3) return;
+          String(field).split(/[。；;！!\n]/).map(p => p.trim()).filter(Boolean).forEach(part => {
+            if (result.length < 3) pushReason(part);
+          });
+        });
+      }
+      for (const fb of ['贴合对方日常使用习惯', '礼意克制且恰有分寸', '实用度与质感兼顾']) {
+        if (result.length >= 2) break;
+        pushReason(fb);
+      }
+      return result.slice(0, 3);
+    }
+
     function normalizeGift(raw) {
       if (!raw || raw.type !== 'gift') return raw;
       const blob = `${raw.name || ''} ${raw.audience || ''} ${raw.stratTier || ''} ${raw.usage || ''} ${raw.compat || ''} ${raw.sub || ''}`;
       const practicality = Math.max(10, Math.min(99, Number(raw.practicality ?? 76)));
       const emotion = Math.max(10, Math.min(99, Number(raw.emotion ?? 80)));
       const uniqueScore = Math.max(10, Math.min(99, Number(raw.uniqueScore ?? 76)));
-      const briefReason = raw.briefReason || shortClause(raw.usage || raw.sub, 30) || '贴合使用场景，高频不闲置';
-      const briefCompat = raw.briefCompat || shortClause(raw.compatHint || raw.compat, 30) || '已通过避雷与已有物校验';
+      const tier = raw.tier || '质感档';
+      const priceRef = (raw.priceRef && String(raw.priceRef).includes('¥')) ? String(raw.priceRef).trim() : inferPriceRef(tier);
+      const reasons = buildConciseReasons(raw);
+      const briefReason = reasons[0] || '贴合日常高频使用场景';
+      const briefCompat = reasons[1] || '礼赠得体且契合对方偏好';
+      const rawSub = String(raw.sub || shortClause(raw.usage || raw.audience, 24) || '兼顾质感与心意的恰当好礼').replace(/\*\*/g, '').replace(/[。！!？?；;]+$/g, '').trim();
+      const sub = rawSub.length > 30 ? rawSub.slice(0, 30) : rawSub;
       const defaultGreetings = {
         warm: `特意挑了这份「${raw.name}」，希望能陪伴你的日常，愿顺遂常伴。`,
         formal: `一点薄礼敬上，聊表心意，祝平安顺遂、万事胜意。`,
@@ -1132,9 +1303,11 @@
         ...raw,
         type: 'gift',
         route: raw.route || '甄选方案',
-        tier: raw.tier || '质感档',
+        tier,
+        priceRef,
+        reasons,
         budgetTier: inferBudgetTier(raw),
-        sub: raw.sub || shortClause(raw.audience || raw.usage, 26) || '克制质感 · 恰到好处',
+        sub,
         practicality, emotion, uniqueScore, briefReason, briefCompat,
         relations: Array.isArray(raw.relations) && raw.relations.length ? raw.relations : inferRelations(blob),
         regions: Array.isArray(raw.regions) && raw.regions.length ? raw.regions : ['all'],
@@ -1163,7 +1336,7 @@
             const dot = document.createElement('span');
             dot.className = 'backend-dot';
             apiBtn.appendChild(dot);
-            apiBtn.title = `后端已连接（知识库 ${h.kbCount || 79} 条）`;
+            apiBtn.title = '云端检索服务已连接';
           }
         } catch (_) {}
       }
@@ -1207,9 +1380,9 @@
 
     async function fetchAIGiftCards(p, req, queryText, ragCandidates) {
       const systemPrompt = [
-        '你是“礼知 LiZhi”轻奢克制风格送礼顾问。严禁使用任何颜文字或 emoji。',
+        '你是“礼知 LiZhi”温暖审慎的送礼顾问。严禁使用任何颜文字或 emoji，严禁提及任何内部检索术语。',
         '请结合收礼人画像与需求，只返回一个纯 JSON 数组（不要 Markdown 围栏与多余说明），包含 2 到 3 个定制礼物对象：',
-        '每个对象包含字段：name, sub（18字内）, tier（轻礼档/质感档/重礼档/奢享档）, route（6字内定位）, imageQuery（适合互联网搜实物图的简洁中文关键词，14字内）, practicality（1-99）, emotion（1-99）, uniqueScore（1-99）, briefReason（26字内核心理由）, briefCompat（26字内避雷/兼容说明）, spec, sellerNote, timing。'
+        '每个对象必须包含：name（礼物名称）, sub（22字内温暖简洁的一句话简介）, priceRef（参考价位，如 "¥300–600"）, tier（轻礼档/质感档/重礼档/奢享档）, reasons（数组，2到3条推荐理由，每条严格少于20个字）, imageQuery（适合搜寻实物图的简洁中文关键词，14字内）, practicality（1-99）, emotion（1-99）, uniqueScore（1-99）, spec, sellerNote, timing。'
       ].join('');
 
       const userContent = JSON.stringify({
@@ -1230,7 +1403,7 @@
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + state.api.key },
           body: JSON.stringify({
             model: state.api.model,
-            temperature: 0.7,
+            temperature: 0.65,
             messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userContent }]
           })
         });
@@ -1245,7 +1418,7 @@
               id: `AI_${Date.now()}_${i}`,
               type: 'gift',
               isAI: true,
-              route: item.route || 'AI 定制'
+              route: 'AI 定制'
             });
             g.imageUrl = getGiftImageUrl(g);
             RAG_KB.push(g);
@@ -1625,44 +1798,32 @@
           });
         });
 
-        queue.forEach((g, idx) => {
+        queue.forEach((rawGift, idx) => {
+          const g = normalizeGift(rawGift);
           const card = document.createElement('article');
-          card.className = 'deck-card';
+          card.className = `deck-card card-tint-${idx % 4}`;
           card.dataset.giftId = g.id;
           const imgUrl = getGiftImageUrl(g);
           const indexLabel = `${String(idx + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+          const reasonsHtml = (g.reasons || []).slice(0, 3)
+            .map(r => `<div class="reason-item"><span class="reason-dot"></span><span>${escapeHtml(r)}</span></div>`)
+            .join('');
 
           card.innerHTML = `
             <div class="card-photo-wrap">
-              <img class="card-photo" alt="${escapeHtml(g.name)}" loading="eager" draggable="false" />
-              <div class="photo-pills-left">
+              <div class="card-photo-frame">
+                <img class="card-photo" alt="${escapeHtml(g.name)}" loading="eager" draggable="false" />
                 ${g.isAI ? '<span class="card-chip is-ai">AI 定制</span>' : ''}
-                <span class="card-chip">${escapeHtml(g.route)}</span>
-                <span class="card-chip">${escapeHtml(g.tier)}</span>
+                <span class="card-index">${indexLabel}</span>
               </div>
-              <span class="card-index">${indexLabel}</span>
             </div>
             <div class="card-body">
-              <div class="card-title">${escapeHtml(g.name)}</div>
-              <div class="card-subtitle">${escapeHtml(g.sub)}</div>
-              <div class="metric-bars">
-                <div class="metric-col">
-                  <div class="metric-label"><span>实用</span><span>${g.practicality}</span></div>
-                  <div class="metric-track"><div class="metric-fill" style="width:${g.practicality}%"></div></div>
-                </div>
-                <div class="metric-col">
-                  <div class="metric-label"><span>情绪</span><span>${g.emotion}</span></div>
-                  <div class="metric-track"><div class="metric-fill" style="width:${g.emotion}%"></div></div>
-                </div>
-                <div class="metric-col">
-                  <div class="metric-label"><span>独特</span><span>${g.uniqueScore}</span></div>
-                  <div class="metric-track"><div class="metric-fill" style="width:${g.uniqueScore}%"></div></div>
-                </div>
+              <div class="card-name">${escapeHtml(g.name)}</div>
+              <div class="card-price-row">
+                <span class="card-price-pill">参考价位 ${escapeHtml(g.priceRef)}</span>
               </div>
-              <div class="rationale-list">
-                <div class="rationale-item"><span class="dot-coral"></span><span>${escapeHtml(g.briefReason)}</span></div>
-                <div class="rationale-item"><span class="dot-sage"></span><span>${escapeHtml(g.briefCompat)}</span></div>
-              </div>
+              <div class="card-intro">${escapeHtml(g.sub)}</div>
+              <div class="reasons-box">${reasonsHtml}</div>
               <div class="card-actions no-flip">
                 <button type="button" class="btn-cta" onclick="lockGift('${escapeQuotes(g.id)}')">锁定方案</button>
                 <button type="button" class="btn-ghost-sm js-flip-btn">下一张</button>
@@ -1853,12 +2014,12 @@
             </div>
           </div>
           <div class="action-row">
-            <button type="button" class="btn-primary" onclick="confirmBuiltRequirement('${reqId}')">生成精选礼卡</button>
+            <button type="button" class="btn-primary" onclick="confirmBuiltRequirement('${reqId}')">开始检索礼卡</button>
             <button type="button" class="btn-ghost" onclick="triggerGuardrailFromContext()">先测一下心里想的礼</button>
           </div>
         </div>
       `;
-      appendAIMessage('已提取你的关键条件，确认或微调以下维度后即可生成卡片：', cardHtml);
+      appendAIMessage('已提取你的关键条件，确认或微调以下维度后即可检索卡片：', cardHtml);
       renderQuickPrompts();
     }
 
@@ -1894,19 +2055,19 @@
 
       const ragTop = scoreAndRankGifts(queryText, req, p, initialTuner, [], 6);
       let aiCards = [];
-      let leadText = `已结合 ${REGION_MAP[req.region].label} 与 ${p.name} 的本地画像选出方案。可在调音台实时调节预算与偏好，轻点卡片翻至后方。`;
+      let leadText = `已结合 ${REGION_MAP[req.region].label} 与 ${p.name} 的本地画像检索出方案。可在调音台实时微调预算与偏好，轻点卡片翻至后方。`;
 
       if (state.api.key || state.serverLlmEnabled) {
         try {
           const res = await fetchAIGiftCards(p, req, queryText, ragTop);
           if (Array.isArray(res) && res.length) {
             aiCards = res;
-            leadText = `已由 AI 结合 ${p.name} 的画像实时定制 ${aiCards.length} 款专属礼案并完成互联网配图，与知识库精选一并呈上。`;
+            leadText = `已由 AI 结合 ${p.name} 的画像实时定制 ${aiCards.length} 款专属礼案并完成实物配图，与内置精选一并呈上。`;
           } else if (res && res.fallbackText) {
             leadText = escapeHtml(res.fallbackText).replace(/\n/g, '<br/>');
           }
         } catch (_) {
-          showToast('AI 调用失败，已自动展示本地精选');
+          showToast('AI 调用失败，已自动展示内置精选');
         }
       }
 
@@ -1916,7 +2077,10 @@
       const mountEl = document.getElementById(mountId);
       if (mountEl) {
         createDeckController(mountEl, { gifts: ranked, aiExtras: aiCards, queryText, req, profile: p });
-        setTimeout(() => mountEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+        setTimeout(() => {
+          const target = mountEl.querySelector('.js-deck-stage') || mountEl;
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
       }
       renderQuickPrompts();
     }
@@ -1956,7 +2120,7 @@
         <div class="card" id="${packId}">
           <div class="card-header">
             <div class="card-title">${escapeHtml(gift.name)}</div>
-            <span class="pill-tag">${escapeHtml(gift.tier)}</span>
+            <span class="pill-tag">参考价位 ${escapeHtml(gift.priceRef)}</span>
           </div>
           <div class="delivery-grid">
             <div class="delivery-panel">
@@ -2090,20 +2254,6 @@
       }
     }
 
-    function renderKbSearch() {
-      const q = (document.getElementById('kbSearchInput').value || '').trim().toLowerCase();
-      const list = RAG_KB.filter(item => !q || (item.id + (item.title || '') + (item.name || '') + (item.summary || '') + (item.sub || '') + (item.briefReason || '') + (item.tags || []).join(' ')).toLowerCase().includes(q));
-      document.getElementById('kbResults').innerHTML = list.map(item => `
-        <div class="kb-item">
-          <div class="kb-item-head">
-            <span>${escapeHtml(item.id)} · ${escapeHtml(item.type === 'rule' ? item.title : item.name)}</span>
-            <span class="pill-tag">${escapeHtml(item.type === 'rule' ? '规则' : item.tier)}</span>
-          </div>
-          <div style="color:var(--ink-2);">${escapeHtml(item.type === 'rule' ? item.summary : (item.sub || '') + ' · ' + (item.briefReason || ''))}</div>
-        </div>
-      `).join('') || '<div style="font-size:13px;color:var(--ink-muted);padding:12px;">未匹配到条目。</div>';
-    }
-
     function saveApiConfig() {
       state.api.baseUrl = document.getElementById('apiBaseUrl').value.trim();
       state.api.model = document.getElementById('apiModel').value.trim();
@@ -2122,13 +2272,12 @@
       const btn = document.getElementById('openApiBtn');
       btn.classList.remove('connected');
       btn.textContent = 'AI 接入';
-      showToast('已切回本地 RAG');
+      showToast('已切回内置检索');
       closeModal('apiModal');
     }
 
     // Event bindings
     document.getElementById('newChatBtn').onclick = renderWelcomeScreen;
-    document.getElementById('openKbBtn').onclick = () => { renderKbSearch(); document.getElementById('kbModal').classList.add('open'); };
     document.getElementById('openApiBtn').onclick = () => { document.getElementById('apiModal').classList.add('open'); };
     document.getElementById('openNewModalBtn').onclick = () => { document.getElementById('newRecipientModal').classList.add('open'); };
     document.getElementById('profileToggleBtn').onclick = openProfileDrawer;
