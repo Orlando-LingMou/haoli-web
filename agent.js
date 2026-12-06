@@ -2,6 +2,7 @@
 
 (() => {
   const STORAGE_KEY = 'lizhi.gift-session.v2';
+  const FAVORITES_KEY = 'haoli.favorites.v1';
   const stream = document.getElementById('chatStream');
   const input = document.getElementById('chatInput');
   const sendButton = document.getElementById('sendBtn');
@@ -14,6 +15,9 @@
   const mediaRequested = new Set();
   const mediaInFlight = new Set();
   let session = { state: null, turn: null, messages: [], reference: null };
+  let favorites = [];
+  let favoritesOpen = false;
+  let favoritesQuery = '';
   let referencePreview = '';
   const referenceInput = document.createElement('input');
   referenceInput.type = 'file'; referenceInput.accept = 'image/jpeg,image/png,image/webp'; referenceInput.hidden = true;
@@ -22,10 +26,16 @@
   referenceButton.type = 'button'; referenceButton.className = 'reference-upload'; referenceButton.disabled = true;
   referenceButton.setAttribute('aria-label', '添加物品参考图'); referenceButton.title = '添加物品参考图';
   referenceButton.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="8" cy="8" r="1.5"/><path d="m4 17 5-5 4 4 3-3 5 5"/></svg>';
-  document.querySelector('.input-bar').prepend(referenceButton);
-  document.querySelector('.composer-wrap').append(referenceInput);
+  const composerWrap = document.querySelector('.composer-wrap');
+  const inputBar = document.querySelector('.input-bar');
+  inputBar.prepend(referenceButton);
+  composerWrap.append(referenceInput);
+  const favoritesDock = document.createElement('section');
+  favoritesDock.className = 'favorites-dock';
+  favoritesDock.setAttribute('aria-label', '收藏列表');
+  composerWrap.insertBefore(favoritesDock, inputBar);
   const referenceBar = document.createElement('div'); referenceBar.className = 'reference-bar'; referenceBar.hidden = true;
-  document.querySelector('.composer-wrap').prepend(referenceBar);
+  composerWrap.insertBefore(referenceBar, favoritesDock);
   const integrationDialog = document.createElement('dialog');
   integrationDialog.className = 'integration-dialog';
   integrationDialog.setAttribute('aria-labelledby', 'integrationTitle');
@@ -42,6 +52,12 @@
       && (!saved.state || saved.state.version === 1)
       && (!saved.turn || (Array.isArray(saved.turn.candidates) && Array.isArray(saved.turn.profile)))) session = saved;
   } catch { /* Storage may be unavailable; the current conversation still works. */ }
+  try {
+    const savedFavs = JSON.parse(localStorage.getItem(FAVORITES_KEY));
+    if (Array.isArray(savedFavs)) {
+      favorites = savedFavs.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string').slice(0, 50);
+    }
+  } catch { /* Ignore storage read failures. */ }
 
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const button = (label, attributes = '', style = 'agent-option') => `<button type="button" class="${style}" ${attributes} ${pending ? 'disabled' : ''}>${escape(label)}</button>`;
@@ -175,9 +191,127 @@
     },'正在按参考图调整这一批礼物的顺序…');
   };
 
+  function persistFavorites() {
+    try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites.slice(0, 50))); }
+    catch { /* Ignore localStorage quota errors. */ }
+  }
+  const isFavorited = id => favorites.some(item => item.id === id);
+
+  function syncFavoriteButtons() {
+    for (const btn of stream.querySelectorAll('[data-favorite]')) {
+      const saved = isFavorited(btn.dataset.favorite);
+      btn.textContent = saved ? '已加入收藏' : '加入收藏';
+      btn.classList.toggle('is-favorited', saved);
+      btn.setAttribute('aria-pressed', String(saved));
+    }
+  }
+
+  function renderFavorites({ keepSearchFocus = false } = {}) {
+    const activeEl = document.activeElement;
+    const caret = keepSearchFocus && activeEl?.classList?.contains('favorites-search') ? activeEl.selectionStart : null;
+    const count = favorites.length;
+    const q = favoritesQuery.trim().toLowerCase();
+    const filtered = q ? favorites.filter(item => {
+      const hay = `${item.brand || ''} ${item.name || ''} ${item.priceRef || ''} ${(item.reasonTags || []).map(t => t.label).join(' ')}`.toLowerCase();
+      return hay.includes(q);
+    }) : favorites;
+    const tones = new Set(['blue', 'purple', 'green', 'pink', 'amber', 'teal']);
+    const inBatch = new Set((session.turn?.candidates || []).map(item => item.id));
+    const panelHtml = favoritesOpen ? `<div class="favorites-panel" role="region" aria-label="已收藏的商品">
+      <div class="favorites-panel-head"><strong>收藏列表（${count}）</strong><div class="favorites-head-actions">${count ? '<button type="button" class="favorites-link" data-fav-clear>清空</button>' : ''}<button type="button" class="favorites-link" data-fav-toggle>收起</button></div></div>
+      ${count ? `<input type="search" class="favorites-search" value="${escape(favoritesQuery)}" placeholder="搜索已收藏的礼物、品牌或理由" aria-label="搜索已收藏的商品" />` : ''}
+      <div class="favorites-list">${filtered.length ? filtered.map(item => {
+        const imgUrl = safeUrl(item.imageUrl || media.get(item.id)?.imageUrl || '');
+        const tags = (item.reasonTags || []).slice(0, 3).map(tag => `<span class="agent-reason-tag" data-tag-tone="${tones.has(tag.tone) ? tag.tone : 'blue'}">${escape(tag.label)}</span>`).join('');
+        const located = inBatch.has(item.id);
+        return `<div class="favorites-item" data-fav-item="${escape(item.id)}">
+          <div class="favorites-thumb">${imgUrl ? `<img src="${escape(imgUrl)}" alt="${escape(item.name)}" referrerpolicy="no-referrer" />` : `<span>${escape((item.brand || item.name || '礼').slice(0, 2))}</span>`}</div>
+          <div class="favorites-info"><p class="favorites-brand">${escape(item.brand || '精选好礼')}</p><h4>${escape(item.name)}</h4><p class="favorites-price">${escape(item.priceRef || '')}</p>${tags ? `<div class="favorites-tags">${tags}</div>` : ''}</div>
+          <div class="favorites-item-actions"><button type="button" class="agent-option favorites-locate" data-fav-locate="${escape(item.id)}">${located ? '定位卡片' : '再看看这款'}</button><button type="button" class="favorites-remove" data-fav-remove="${escape(item.id)}" aria-label="移除 ${escape(item.name)}">移除</button></div>
+        </div>`;
+      }).join('') : `<p class="favorites-empty">${count ? '没有找到匹配的收藏商品。' : '还没有收藏的礼物，看到心仪的点「加入收藏」就会出现在这里。'}</p>`}</div>
+    </div>` : '';
+    const quickChips = count ? `<div class="favorites-quick-pills">${favorites.slice(0, 8).map(item => `<button type="button" class="favorites-pill" data-fav-locate="${escape(item.id)}" title="${escape(item.brand ? `${item.brand} · ${item.name}` : item.name)}"><strong>${escape(item.brand || '好礼')}</strong><span>${escape(item.name)}</span></button>`).join('')}</div>` : '<span class="favorites-bar-hint">点击礼物卡上的「加入收藏」即可保存</span>';
+    favoritesDock.innerHTML = `${panelHtml}<div class="favorites-bar">
+      <button type="button" class="favorites-toggle" data-fav-toggle aria-expanded="${String(favoritesOpen)}"><span>收藏列表</span><span class="favorites-count">${count}</span><span class="favorites-chevron" aria-hidden="true">${favoritesOpen ? '▾' : '▴'}</span></button>
+      ${quickChips}
+    </div>`;
+    if (keepSearchFocus && favoritesOpen) {
+      const searchInput = favoritesDock.querySelector('.favorites-search');
+      if (searchInput) {
+        searchInput.focus();
+        if (caret != null) searchInput.setSelectionRange(caret, caret);
+      }
+    }
+  }
+
+  function toggleFavorite(id) {
+    const existing = favorites.findIndex(item => item.id === id);
+    if (existing >= 0) {
+      favorites.splice(existing, 1);
+      persistFavorites();
+      syncFavoriteButtons();
+      renderFavorites();
+      showStatus('已从收藏列表中移除。');
+      return;
+    }
+    const candidate = (session.turn?.candidates || []).find(item => item.id === id);
+    if (!candidate) return;
+    const savedMedia = media.get(id);
+    favorites.unshift({
+      id: candidate.id,
+      name: candidate.name,
+      brand: candidate.brand || '',
+      priceRef: candidate.priceRef || '',
+      intro: candidate.intro || '',
+      reasonTags: Array.isArray(candidate.reasonTags) ? candidate.reasonTags.slice(0, 3) : [],
+      imageUrl: savedMedia?.verified && safeUrl(savedMedia.imageUrl) ? savedMedia.imageUrl : '',
+      savedAt: new Date().toISOString()
+    });
+    favorites = favorites.slice(0, 50);
+    persistFavorites();
+    syncFavoriteButtons();
+    renderFavorites();
+    showStatus(`已将「${candidate.name}」加入收藏。`);
+  }
+
+  function locateFavorite(id) {
+    const item = favorites.find(entry => entry.id === id);
+    if (!item) return;
+    const stage = stream.querySelector('.agent-deck-stage');
+    if (stage && typeof stage._focusProduct === 'function' && stage._focusProduct(id)) {
+      favoritesOpen = false;
+      renderFavorites();
+      stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    favoritesOpen = false;
+    renderFavorites();
+    const label = item.brand ? `${item.brand} ${item.name}` : item.name;
+    input.value = `我想再看看之前收藏的「${label}」（${item.priceRef || '参考待确认'}），帮我结合现在的需求评估一下。`;
+    input.focus();
+    showStatus(`已将收藏商品「${item.name}」填入输入框，按发送即可继续评估。`);
+  }
+
+  favoritesDock.addEventListener('click', event => {
+    const toggle = event.target.closest('[data-fav-toggle]');
+    if (toggle) { favoritesOpen = !favoritesOpen; renderFavorites(); return; }
+    const clear = event.target.closest('[data-fav-clear]');
+    if (clear) { favorites = []; favoritesQuery = ''; persistFavorites(); syncFavoriteButtons(); renderFavorites(); showStatus('已清空收藏列表。'); return; }
+    const remove = event.target.closest('[data-fav-remove]');
+    if (remove) { toggleFavorite(remove.dataset.favRemove); return; }
+    const locate = event.target.closest('[data-fav-locate]');
+    if (locate) { locateFavorite(locate.dataset.favLocate); }
+  });
+  favoritesDock.addEventListener('input', event => {
+    if (!event.target.classList.contains('favorites-search')) return;
+    favoritesQuery = event.target.value;
+    renderFavorites({ keepSearchFocus: true });
+  });
+
   function renderCandidate(candidate, index) {
     const id = escape(candidate.id);
-    const selected = session.state?.decision?.selectedId === candidate.id;
+    const favorited = isFavorited(candidate.id);
     const tones = new Set(['blue', 'purple', 'green', 'pink', 'amber', 'teal']);
     const tags = (Array.isArray(candidate.reasonTags) ? candidate.reasonTags : []).filter(tag => tag && typeof tag.label === 'string').slice(0, 3);
     return `<article class="agent-gift-card" data-tone="${index % 4}" data-product="${id}" aria-label="${escape(candidate.name)}">
@@ -188,7 +322,7 @@
           <h3>${escape(candidate.name)}</h3><p class="agent-price"><span>参考价位</span> ${escape(candidate.priceRef)}</p></div>
           <ul class="agent-reason-tags" aria-label="推荐理由">${tags.map(tag => `<li class="agent-reason-tag" data-tag-tone="${tones.has(tag.tone) ? tag.tone : 'blue'}">${escape(tag.label)}</li>`).join('')}</ul></header>
       <figure class="agent-photo"><div class="agent-photo-placeholder" role="img" aria-label="${escape(candidate.name)}，商品图片待核验"><span>商品图片待核验</span></div></figure>
-      <footer class="agent-card-utilities"><div class="agent-actions">${button(selected ? '已选定这个方向' : '选定这个方向', `data-select="${id}" ${selected ? 'disabled' : ''}`, 'btn-primary')}</div>
+      <footer class="agent-card-utilities"><div class="agent-actions">${button(favorited ? '已加入收藏' : '加入收藏', `data-favorite="${id}" aria-pressed="${String(favorited)}"`, favorited ? 'btn-primary is-favorited' : 'btn-primary')}</div>
         <details class="agent-card-feedback"><summary>告诉我哪里合适或不合适</summary><div class="agent-options">${(config?.feedbackTypes || ['已经有了', '不太会用', '太普通了', '关系不合适', '太贵/有负担', '占地方/打理麻烦', '方向不错', '自己补充']).map(type => button(type, `data-feedback="${escape(type)}" data-id="${id}"`)).join('')}</div>
           <form data-feedback-form="${id}" hidden><label>补充对这款的看法<input name="feedback" maxlength="200" placeholder="例如：这款颜色不喜欢，但方向不错" required /></label><button type="submit" class="agent-option">提交反馈</button></form>
         </details>
@@ -363,8 +497,24 @@
     const observer = new ResizeObserver(() => { if (!rotating) arrange(false); });
     observer.observe(stage);
     cards.forEach(card => observer.observe(card.querySelector('.agent-card-inner')));
+    stage._focusProduct = id => {
+      const targetCard = cards.find(card => card.dataset.product === id);
+      if (!targetCard) return false;
+      if (mode.matches) {
+        activate(targetCard);
+      } else {
+        while (cards[0] !== targetCard) cards.push(cards.shift());
+        cards.forEach(card => stage.append(card));
+        const byId = new Map(session.turn.candidates.map(candidate => [candidate.id, candidate]));
+        session.turn.candidates = cards.map(card => byId.get(card.dataset.product));
+        session.state.decision.currentCandidates = cards.map(card => card.dataset.product);
+        persist();
+        arrange(true);
+      }
+      return true;
+    };
     arrange(false);
-    return () => { clearTimeout(timer); observer.disconnect(); events.abort(); };
+    return () => { delete stage._focusProduct; clearTimeout(timer); observer.disconnect(); events.abort(); };
   }
 
   function render() {
@@ -407,6 +557,7 @@
     document.getElementById('quickPrompts').replaceChildren();
     disposeDeck = installDeck();
     updateReference();
+    renderFavorites();
     for (const card of stream.querySelectorAll('[data-product]')) {
       const saved = media.get(card.dataset.product);
       if (saved) showMedia(card, saved);
@@ -529,6 +680,8 @@
     };
     image.src = urls.shift();
     figure.replaceChildren(image);
+    const fav = favorites.find(entry => entry.id === item.productId);
+    if (fav && fav.imageUrl !== item.imageUrl) { fav.imageUrl = item.imageUrl; persistFavorites(); renderFavorites(); }
   }
 
   document.addEventListener('click', event => {
@@ -543,6 +696,7 @@
         form.hidden = false; form.querySelector('input').focus();
       } else submit('/api/chat/feedback', { candidateId: target.dataset.id, feedbackType: target.dataset.feedback }, `对「${target.closest('article').querySelector('h3').textContent}」：${target.dataset.feedback}`);
     }
+    if (target.hasAttribute('data-favorite')) toggleFavorite(target.dataset.favorite);
     if (target.hasAttribute('data-select')) submit('/api/chat/select', { candidateId: target.dataset.select }, `选定「${target.closest('article').querySelector('h3').textContent}」`);
     if (target.hasAttribute('data-retry-media')) loadMedia(target.dataset.retryMedia);
   });

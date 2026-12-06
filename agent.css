@@ -227,3 +227,47 @@ button:active:not(:disabled) { transform: scale(.96); }
 .agent-web-sources > span { flex-basis: 100%; color: var(--ink-muted); }
 .agent-web-sources a { color: var(--action); background: rgba(255,255,255,.55); border: 1px solid var(--glass-border); border-radius: 12px; padding: 9px 12px; max-width: 100%; overflow-wrap: anywhere; text-decoration: none; }
 .agent-web-sources a:hover { text-decoration: underline; }
+
+.agent-actions .btn-primary.is-favorited { color: #206044; background: linear-gradient(145deg, rgba(232,248,238,.94), rgba(212,240,224,.82)); border-color: rgba(255,255,255,.94); }
+.favorites-dock { position: relative; margin-bottom: 8px; min-width: 0; }
+.favorites-bar { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 10px 5px 6px; border-radius: 999px; border: 1px solid var(--glass-border); background: rgba(255,255,255,.64); backdrop-filter: saturate(170%) blur(20px); -webkit-backdrop-filter: saturate(170%) blur(20px); box-shadow: 6px 8px 18px rgba(118,140,162,.11), -4px -4px 12px rgba(255,255,255,.86), inset 1px 1px 1px #fff; }
+.favorites-toggle { appearance: none; border: 1px solid rgba(255,255,255,.9); border-radius: 999px; background: linear-gradient(145deg, rgba(236,246,255,.92), rgba(220,236,252,.76)); color: #1d5487; font-size: 12px; font-weight: 600; min-height: 34px; padding: 5px 12px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; cursor: pointer; box-shadow: 3px 4px 10px rgba(118,140,162,.12), inset 1px 1px 1px #fff; transition: all .18s ease; }
+.favorites-toggle:hover { background: linear-gradient(145deg, rgba(244,250,255,.98), rgba(226,240,254,.88)); }
+.favorites-count { display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: rgba(0,102,204,.14); color: var(--action); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.favorites-chevron { font-size: 11px; opacity: .7; }
+.favorites-bar-hint { font-size: 11.5px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.favorites-quick-pills { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 1px 0; }
+.favorites-quick-pills::-webkit-scrollbar { display: none; }
+.favorites-pill { appearance: none; flex-shrink: 0; max-width: 190px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; min-height: 32px; border-radius: 999px; border: 1px solid rgba(255,255,255,.88); background: rgba(255,255,255,.78); color: var(--ink-primary); font-size: 11.5px; cursor: pointer; box-shadow: 2px 3px 8px rgba(118,140,162,.09), inset 1px 1px 1px #fff; transition: background .16s ease, transform .16s ease; }
+.favorites-pill:hover { background: #fff; }
+.favorites-pill strong { font-weight: 700; color: #2d4358; flex-shrink: 0; }
+.favorites-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-secondary); }
+.favorites-panel { margin-bottom: 8px; padding: 14px 16px; border-radius: 24px; border: 1px solid var(--glass-border); background: linear-gradient(155deg, rgba(255,255,255,.88), rgba(236,245,253,.78)); backdrop-filter: saturate(180%) blur(28px); -webkit-backdrop-filter: saturate(180%) blur(28px); box-shadow: 10px 16px 32px rgba(112,134,158,.18), -6px -6px 18px rgba(255,255,255,.90), inset 1.5px 1.5px 2px #fff; }
+.favorites-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-size: 13px; color: var(--ink-primary); }
+.favorites-head-actions { display: flex; align-items: center; gap: 10px; }
+.favorites-link { appearance: none; border: 0; background: transparent; color: var(--action); font-size: 12px; font-weight: 500; cursor: pointer; padding: 4px 6px; min-height: 32px; }
+.favorites-search { width: 100%; border: 1px solid rgba(0,0,0,.10); border-radius: 14px; padding: 9px 13px; margin-bottom: 10px; background: rgba(255,255,255,.85); color: var(--ink-primary); font-size: 14px; box-shadow: inset 1px 2px 5px rgba(118,140,162,.08); }
+.favorites-search:focus { outline: none; border-color: #8ab5e3; box-shadow: 0 0 0 3px rgba(0,102,204,.08); }
+.favorites-list { display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; padding-right: 2px; }
+.favorites-item { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 18px; border: 1px solid rgba(255,255,255,.90); background: rgba(255,255,255,.72); box-shadow: 4px 6px 14px rgba(118,140,162,.09), inset 1px 1px 1px #fff; min-width: 0; }
+.favorites-thumb { width: 46px; height: 46px; flex-shrink: 0; border-radius: 13px; background: linear-gradient(145deg, rgba(255,255,255,.9), rgba(226,240,253,.72)); border: 1px solid rgba(255,255,255,.92); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 12px; font-weight: 700; color: #3a546e; }
+.favorites-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.favorites-info { flex: 1; min-width: 0; }
+.favorites-brand { font-size: 11px; font-weight: 700; color: #3d5266; }
+.favorites-info h4 { font-size: 13.5px; font-weight: 600; color: var(--ink-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 1px 0 2px; }
+.favorites-price { font-size: 11.5px; color: var(--ink-secondary); }
+.favorites-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.favorites-tags .agent-reason-tag { font-size: 10px; padding: 2px 7px; border-radius: 8px; }
+.favorites-item-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.favorites-locate { font-size: 11px; min-height: 34px; padding: 6px 11px; }
+.favorites-remove { appearance: none; border: 0; background: transparent; color: var(--ink-muted); font-size: 11.5px; cursor: pointer; padding: 6px; min-height: 34px; }
+.favorites-remove:hover { color: #b53f32; }
+.favorites-empty { font-size: 12px; color: var(--ink-muted); text-align: center; padding: 14px 8px; }
+@media (max-width: 600px) {
+  .favorites-item { flex-wrap: wrap; }
+  .favorites-item-actions { width: 100%; justify-content: flex-end; }
+  .favorites-search { font-size: 16px; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .favorites-bar, .favorites-panel { background: #f5f9fc; }
+}
