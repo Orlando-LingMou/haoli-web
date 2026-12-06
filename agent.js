@@ -14,6 +14,7 @@
   let media = new Map();
   const mediaRequested = new Set();
   const mediaInFlight = new Set();
+  const mediaRetries = new Map();
   let session = { state: null, turn: null, messages: [], reference: null };
   let favorites = [];
   let favoritesOpen = false;
@@ -321,7 +322,7 @@
         <header class="agent-card-heading"><div class="agent-gift-copy"><p class="agent-brand">${escape(candidate.brand || '品牌待确认')}</p>
           <h3>${escape(candidate.name)}</h3><p class="agent-price"><span>参考价位</span> ${escape(candidate.priceRef)}</p></div>
           <ul class="agent-reason-tags" aria-label="推荐理由">${tags.map(tag => `<li class="agent-reason-tag" data-tag-tone="${tones.has(tag.tone) ? tag.tone : 'blue'}">${escape(tag.label)}</li>`).join('')}</ul></header>
-      <figure class="agent-photo"><div class="agent-photo-placeholder" role="img" aria-label="${escape(candidate.name)}，商品图片待核验"><span>商品图片待核验</span></div></figure>
+      <figure class="agent-photo"><div class="agent-photo-placeholder is-loading" role="img" aria-label="${escape(candidate.name)}，正在查找商品图片"><span>正在查找商品图片…</span></div></figure>
       <footer class="agent-card-utilities"><div class="agent-actions">${button(favorited ? '已加入收藏' : '加入收藏', `data-favorite="${id}" aria-pressed="${String(favorited)}"`, favorited ? 'btn-primary is-favorited' : 'btn-primary')}</div>
         <details class="agent-card-feedback"><summary>告诉我哪里合适或不合适</summary><div class="agent-options">${(config?.feedbackTypes || ['已经有了', '不太会用', '太普通了', '关系不合适', '太贵/有负担', '占地方/打理麻烦', '方向不错', '自己补充']).map(type => button(type, `data-feedback="${escape(type)}" data-id="${id}"`)).join('')}</div>
           <form data-feedback-form="${id}" hidden><label>补充对这款的看法<input name="feedback" maxlength="200" placeholder="例如：这款颜色不喜欢，但方向不错" required /></label><button type="submit" class="agent-option">提交反馈</button></form>
@@ -392,6 +393,7 @@
       if (active.contains(document.activeElement) || card.querySelector('.agent-card-rail').contains(document.activeElement)) stage.focus({ preventScroll: true });
       active = card;
       arrange();
+      if (!media.get(card.dataset.product)?.verified) loadMedia(card.dataset.product, '', { priority: true });
     }
 
     function cycle(previous = false) {
@@ -412,6 +414,7 @@
       session.state.decision.currentCandidates = cards.map(card => card.dataset.product);
       persist();
       arrange();
+      if (cards[0] && !media.get(cards[0].dataset.product)?.verified) loadMedia(cards[0].dataset.product, '', { priority: true });
       if (!previous && !motion.matches) {
         outgoing.style.zIndex = '35';
         outgoing.style.transition = 'transform 220ms cubic-bezier(.22,1,.36,1), opacity 200ms ease';
@@ -624,22 +627,45 @@
     return submit('/api/chat/turn', { text }, text);
   }
 
-  async function loadMedia(id, productUrl = '') {
+  async function loadMedia(id, productUrl = '', { priority = false } = {}) {
     const card = [...stream.querySelectorAll('[data-product]')].find(element => element.dataset.product === id);
     if (!card || card.dataset.mediaPending === 'true') return;
+    if (!productUrl && media.get(id)?.verified) return;
     if (mediaInFlight.has(id)) return;
+    if (!priority && mediaInFlight.size >= 3) return;
     mediaRequested.add(id);
     mediaInFlight.add(id);
     card.dataset.mediaPending = 'true';
+    const fig = card.querySelector('.agent-photo');
+    if (fig && !fig.querySelector('img')) {
+      fig.innerHTML = '<div class="agent-photo-placeholder is-loading" role="img" aria-label="正在查找商品图片"><span>正在查找商品图片…</span></div>';
+    }
     try {
-      const result = await fetchJson('/api/product/media', { method: 'POST', body: JSON.stringify({ id, productUrl }) }, 65000);
+      const result = await fetchJson('/api/product/media', { method: 'POST', body: JSON.stringify({ id, productUrl }) }, 55000);
       const item = result.items?.find(entry => entry.productId === id);
       if (!item) throw new Error('empty_media');
+      const transient = !item.verified && /暂时不可用|较多商品图片/.test(item.limitationNote || '');
+      const attempts = mediaRetries.get(id) || 0;
+      if (transient && !productUrl && attempts < 1) {
+        mediaRetries.set(id, attempts + 1);
+        mediaRequested.delete(id);
+        setTimeout(() => loadMedia(id, '', { priority: card.classList.contains('is-expanded') }), 1800);
+        return;
+      }
       media.set(id, item);
       const currentCard = [...stream.querySelectorAll('[data-product]')].find(element => element.dataset.product === id);
       if (currentCard) showMedia(currentCard, item);
     } catch {
-      if (card.isConnected) card.querySelector('.agent-source-info').textContent = '图片查询暂时不可用，礼物信息已保留，可以重试。';
+      const attempts = mediaRetries.get(id) || 0;
+      if (!productUrl && attempts < 1) {
+        mediaRetries.set(id, attempts + 1);
+        mediaRequested.delete(id);
+        setTimeout(() => loadMedia(id, '', { priority: card.classList.contains('is-expanded') }), 1800);
+      } else if (card.isConnected) {
+        card.querySelector('.agent-source-info').textContent = '图片查询暂时不可用，礼物信息已保留，可以重试。';
+        const f = card.querySelector('.agent-photo');
+        if (f && !f.querySelector('img')) f.innerHTML = '<div class="agent-photo-placeholder" role="img" aria-label="商品图片待核验"><span>商品图片待核验</span></div>';
+      }
     } finally {
       card.dataset.mediaPending = 'false';
       mediaInFlight.delete(id);
@@ -648,9 +674,12 @@
   }
 
   function loadVisibleMedia() {
-    for (const card of stream.querySelectorAll('[data-product]')) {
-      if (mediaInFlight.size >= 4) break;
-      if (!media.has(card.dataset.product) && !mediaRequested.has(card.dataset.product)) loadMedia(card.dataset.product);
+    const cards = [...stream.querySelectorAll('[data-product]')];
+    cards.sort((a, b) => Number(b.classList.contains('is-expanded') || b.classList.contains('is-top')) - Number(a.classList.contains('is-expanded') || a.classList.contains('is-top')));
+    for (const card of cards) {
+      if (mediaInFlight.size >= 3) break;
+      const id = card.dataset.product;
+      if (!media.has(id) && !mediaRequested.has(id)) loadMedia(id, '', { priority: card.classList.contains('is-expanded') });
     }
   }
 
@@ -708,7 +737,7 @@
     }
     if (target.hasAttribute('data-favorite')) toggleFavorite(target.dataset.favorite);
     if (target.hasAttribute('data-select')) submit('/api/chat/select', { candidateId: target.dataset.select }, `选定「${target.closest('article').querySelector('h3').textContent}」`);
-    if (target.hasAttribute('data-retry-media')) loadMedia(target.dataset.retryMedia);
+    if (target.hasAttribute('data-retry-media')) { const mid = target.dataset.retryMedia; media.delete(mid); mediaRequested.delete(mid); mediaRetries.delete(mid); loadMedia(mid, '', { priority: true }); }
   });
 
   document.addEventListener('submit', event => {
@@ -717,7 +746,7 @@
     if (pending) return;
     const values = new FormData(form);
     if (form.hasAttribute('data-feedback-form')) submit('/api/chat/feedback', { candidateId: form.dataset.feedbackForm, feedbackType: '自己补充', customText: values.get('feedback') }, `对这款的反馈：${values.get('feedback')}`);
-    if (form.hasAttribute('data-product-form')) loadMedia(form.dataset.productForm, values.get('productUrl'));
+    if (form.hasAttribute('data-product-form')) { const mid = form.dataset.productForm; media.delete(mid); mediaRequested.delete(mid); loadMedia(mid, values.get('productUrl'), { priority: true }); }
   });
 
   sendButton.onclick = sendText;
@@ -727,7 +756,7 @@
   document.getElementById('newChatBtn').onclick = () => {
     if (pending) return;
     if(session.reference)fetchJson(`/api/reference/${encodeURIComponent(session.reference.id)}`,{method:'DELETE'}).catch(()=>{});
-    session = { state: null, turn: null, messages: [], reference: null }; referencePreview=''; media.clear(); mediaRequested.clear(); lastAttempt = null; input.value = ''; persist(); showStatus(''); render();
+    session = { state: null, turn: null, messages: [], reference: null }; referencePreview=''; media.clear(); mediaRequested.clear(); mediaRetries.clear(); lastAttempt = null; input.value = ''; persist(); showStatus(''); render();
   };
   const serviceButton = document.getElementById('openApiBtn');
   serviceButton.textContent = '连接服务中';
