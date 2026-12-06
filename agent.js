@@ -178,10 +178,10 @@
   function renderCandidate(candidate, index) {
     const id = escape(candidate.id);
     const selected = session.state?.decision?.selectedId === candidate.id;
-    const tones = new Set(['blue', 'purple', 'green', 'pink', 'amber']);
+    const tones = new Set(['blue', 'purple', 'green', 'pink', 'amber', 'teal']);
     const tags = (Array.isArray(candidate.reasonTags) ? candidate.reasonTags : []).filter(tag => tag && typeof tag.label === 'string').slice(0, 3);
     return `<article class="agent-gift-card" data-tone="${index % 4}" data-product="${id}" aria-label="${escape(candidate.name)}">
-      <span class="agent-folder-tab" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
+      <span class="agent-folder-tab" aria-hidden="true">档案 ${String(index + 1).padStart(2, '0')}</span>
       <button type="button" class="agent-card-rail" aria-label="展开礼物 ${index + 1}：${escape(candidate.name)}" aria-expanded="false"><span>${String(index + 1).padStart(2, '0')}</span><span class="agent-rail-title">${escape(candidate.brand || candidate.name)}</span><span aria-hidden="true">＋</span></button>
       <div class="agent-card-inner">
         <header class="agent-card-heading"><div class="agent-gift-copy"><p class="agent-brand">${escape(candidate.brand || '品牌待确认')}</p>
@@ -224,7 +224,7 @@
       const desktop = mode.matches;
       stage.dataset.mode = desktop ? 'accordion' : 'stack';
       stage.setAttribute('aria-label', desktop ? '礼物卡组，悬停或点击展开，左右方向键切换' : '礼物卡组，点击、滑动或滚轮翻看，左右方向键切换');
-      stage.style.setProperty('--expanded-width', `${Math.max(0, stage.clientWidth - (cards.length - 1) * 68 - 2)}px`);
+      stage.style.setProperty('--expanded-width', `${Math.max(0, stage.clientWidth - (cards.length - 1) * 76 - 2)}px`);
       if (!desktop) active = cards[0];
       cards.forEach((card, index) => {
         const expanded = card === active;
