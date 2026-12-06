@@ -530,7 +530,8 @@
       stream.innerHTML = session.messages.map(message => `<div class="agent-message agent-${message.role === 'user' ? 'user' : 'assistant'}"><p>${escape(message.text)}</p></div>`).join('');
     }
     const turn = session.turn;
-    if (turn?.question && !turn.candidates?.length && !session.messages.at(-1)?.text.includes(turn.question.text)) {
+    const lastReply = session.messages.at(-1)?.text || '';
+    if (turn?.question && !turn.candidates?.length && turn.mode !== 'live_ai' && !lastReply.includes(turn.question.text)) {
       const prompt = document.createElement('div');
       prompt.className = 'agent-message agent-assistant';
       prompt.textContent = turn.question.text;
@@ -551,7 +552,7 @@
       const waiting = document.createElement('p');
       waiting.className = 'agent-waiting';
       waiting.setAttribute('role', 'status');
-      waiting.textContent = '正在整理这条信息…';
+      waiting.textContent = '思考中…';
       stream.append(waiting);
     }
     document.getElementById('quickPrompts').replaceChildren();
@@ -572,10 +573,17 @@
     const controls = [...document.querySelectorAll('button, input:not(#chatInput), select')].map(element => ({ element, disabled: element.disabled }));
     controls.forEach(({ element }) => { element.disabled = true; });
     stream.setAttribute('aria-busy', 'true');
+    const welcome = stream.querySelector('.agent-welcome');
+    if (welcome) welcome.hidden = true;
+    const optimisticUser = document.createElement('div');
+    optimisticUser.className = 'agent-message agent-user';
+    optimisticUser.innerHTML = `<p>${escape(attempt.display)}</p>`;
+    stream.append(optimisticUser);
+    if (input.value === attempt.inputValue) input.value = '';
     const waiting = document.createElement('p');
     waiting.className = 'agent-waiting';
     waiting.setAttribute('role', 'status');
-    waiting.textContent = '正在整理这条信息…';
+    waiting.textContent = '思考中…';
     stream.append(waiting);
     stream.scrollTop = stream.scrollHeight;
     let committed = false;
@@ -585,11 +593,13 @@
       const { state, ...turn } = result;
       session = { state, turn, reference: result.referenceExpired ? null : attempt.snapshot.reference || null, messages: [...attempt.snapshot.messages, { role: 'user', text: attempt.display }, { role: 'assistant', text: result.reply }].slice(-40) };
       committed = true;
-      if (input.value === attempt.inputValue) input.value = '';
       persist();
       if (result.referenceExpired) referencePreview='';
       if (result.notice) showStatus(result.notice, result.modelStatus === 'error');
     } catch (error) {
+      optimisticUser.remove();
+      if (welcome) welcome.hidden = false;
+      if (!input.value && attempt.inputValue) input.value = attempt.inputValue;
       showStatus(error.name === 'AbortError' ? '等待超时，输入和已有记录都已保留，可以重试。' : error.message || '连接失败，输入和已有记录都已保留。', true);
     } finally {
       pending = false;
@@ -639,7 +649,7 @@
 
   function loadVisibleMedia() {
     for (const card of stream.querySelectorAll('[data-product]')) {
-      if (mediaInFlight.size >= 2) break;
+      if (mediaInFlight.size >= 4) break;
       if (!media.has(card.dataset.product) && !mediaRequested.has(card.dataset.product)) loadMedia(card.dataset.product);
     }
   }
@@ -664,7 +674,7 @@
     }
     const image = document.createElement('img');
     image.alt = card.querySelector('h3').textContent;
-    image.loading = 'lazy'; image.referrerPolicy = 'no-referrer';
+    image.referrerPolicy = 'no-referrer';
     const urls = [item.imageUrl, ...(item.backupUrls || [])].map(safeUrl).filter(Boolean);
     image.onerror = () => {
       const backup = urls.shift();
@@ -721,7 +731,7 @@
   };
   const serviceButton = document.getElementById('openApiBtn');
   serviceButton.textContent = '连接服务中';
-  serviceButton.onclick = () => showStatus(config ? `${config.llmEnabled ? '在线模型已配置，实际调用状态随每轮回复更新。' : '当前使用本地规则推荐。'}${config.imageSearchEnabled || config.firecrawlEnabled ? '可自动查找商品图片。' : '可以提供公开商品链接，核验商品图片。'}` : '服务连接失败，可以刷新页面重试。');
+  serviceButton.onclick = () => { if (!config) showStatus('服务连接失败，可以刷新页面重试。'); };
   document.querySelector('.recipient-bar-wrap').remove();
   for (const id of ['apiModal', 'newRecipientModal', 'drawerBackdrop', 'profileDrawer']) document.getElementById(id)?.remove();
   function resize() { document.body.style.setProperty('--app-height', `${window.visualViewport?.height || window.innerHeight}px`); }
