@@ -928,7 +928,7 @@
     stream.setAttribute('aria-busy', String(pending));
     if (!session.messages.length) {
       stream.innerHTML = `<div class="welcome-hero agent-welcome"><p class="agent-eyebrow">HAOLI · 用心挑，刚刚好</p><h1>一份好礼，<br><span>刚好懂你。</span></h1><p>${escape(config?.opening || '告诉我想送给谁、为什么送，以及大概预算就行。想到什么说什么，我会帮你整理，再补问几个影响选择的问题。')}</p>
-        <div class="agent-starters">${button('给妈妈选生日礼物', 'data-starter="给妈妈过生日，预算三百左右，她平时爱做饭，但家里厨房东西已经很多了。"')}${button('先帮我找个方向', 'data-starter="帮我选个礼物。"')}</div></div>`;
+        <div class="agent-starters">${button('给妈妈选生日礼物', 'data-starter="我想给妈妈送生日礼物，她下个星期五过生日，预算 2000 左右，她不喜欢太华丽的衣服"')}${button('先帮我找个方向', 'data-starter="帮我选个礼物。"')}</div></div>`;
     } else {
       stream.innerHTML = session.messages.map(message => `<div class="agent-message agent-${message.role === 'user' ? 'user' : 'assistant'}"><p>${escape(message.text)}</p></div>`).join('');
     }
@@ -1151,7 +1151,7 @@
 
   sendButton.onclick = sendText;
   input.maxLength = 2000;
-  input.placeholder = '给妈妈过生日，预算三百左右，她爱做饭，但厨房东西已经很多了。';
+  input.placeholder = '我想给妈妈送生日礼物，她下个星期五过生日，预算 2000 左右，她不喜欢太华丽的衣服';
   input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); sendText(); } });
   document.getElementById('newChatBtn').onclick = () => {
     if (pending) return;
