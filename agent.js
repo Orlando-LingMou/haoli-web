@@ -19,6 +19,9 @@
   let favorites = [];
   let favoritesOpen = false;
   let favoritesQuery = '';
+  let favoritesActiveId = null;
+  let favoritesViewMode = 'stack';
+  let favoritesCloseTimer = null;
   let referencePreview = '';
   const referenceInput = document.createElement('input');
   referenceInput.type = 'file'; referenceInput.accept = 'image/jpeg,image/png,image/webp'; referenceInput.hidden = true;
@@ -26,15 +29,19 @@
   const referenceButton = document.createElement('button');
   referenceButton.type = 'button'; referenceButton.className = 'reference-upload'; referenceButton.disabled = true;
   referenceButton.setAttribute('aria-label', '添加物品参考图'); referenceButton.title = '添加物品参考图';
-  referenceButton.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="8" cy="8" r="1.5"/><path d="m4 17 5-5 4 4 3-3 5 5"/></svg>';
+  referenceButton.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" height="18" width="18" y="3" rx="5"/><circle cx="8" cy="8" r="1.5"/><path d="m4 17 5-5 4 4 3-3 5 5"/></svg>';
   const composerWrap = document.querySelector('.composer-wrap');
   const inputBar = document.querySelector('.input-bar');
   inputBar.prepend(referenceButton);
   composerWrap.append(referenceInput);
   const favoritesDock = document.createElement('section');
   favoritesDock.className = 'favorites-dock';
-  favoritesDock.setAttribute('aria-label', '收藏列表');
+  favoritesDock.setAttribute('aria-label', '收藏夹');
   composerWrap.insertBefore(favoritesDock, inputBar);
+  const favoritesOverlay = document.createElement('div');
+  favoritesOverlay.className = 'favorites-overlay';
+  favoritesOverlay.hidden = true;
+  document.body.append(favoritesOverlay);
   const referenceBar = document.createElement('div'); referenceBar.className = 'reference-bar'; referenceBar.hidden = true;
   composerWrap.insertBefore(referenceBar, favoritesDock);
   const integrationDialog = document.createElement('dialog');
@@ -198,6 +205,22 @@
   }
   const isFavorited = id => favorites.some(item => item.id === id);
 
+  function haptic(pattern = 12) {
+    try { if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(pattern); }
+    catch { /* Ignore unsupported haptics. */ }
+  }
+
+  function spawnTouchRipple(host, clientX, clientY) {
+    if (!host || !Number.isFinite(clientX) || !Number.isFinite(clientY)) return;
+    const rect = host.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.className = 'fav-touch-ripple';
+    ripple.style.left = `${clientX - rect.left}px`;
+    ripple.style.top = `${clientY - rect.top}px`;
+    host.append(ripple);
+    setTimeout(() => ripple.remove(), 520);
+  }
+
   function syncFavoriteButtons() {
     for (const btn of stream.querySelectorAll('[data-favorite]')) {
       const saved = isFavorited(btn.dataset.favorite);
@@ -207,38 +230,200 @@
     }
   }
 
-  function renderFavorites({ keepSearchFocus = false } = {}) {
+  function hydrateFavoritePhotos() {
+    const missing = favorites.filter(item => !safeUrl(item.imageUrl) && !media.get(item.id)?.imageUrl && !mediaRequested.has(item.id)).slice(0, 3);
+    if (!missing.length) return;
+    missing.forEach(item => mediaRequested.add(item.id));
+    api('/api/product/media', { method: 'POST', body: JSON.stringify({ ids: missing.map(item => item.id) }) })
+      .then(result => {
+        let changed = false;
+        for (const entry of result.items || []) {
+          media.set(entry.productId, entry);
+          const fav = favorites.find(f => f.id === entry.productId);
+          if (fav && entry.verified && safeUrl(entry.imageUrl) && fav.imageUrl !== entry.imageUrl) {
+            fav.imageUrl = entry.imageUrl;
+            changed = true;
+          }
+        }
+        if (changed) { persistFavorites(); renderFavorites({ keepSearchFocus: true }); }
+      })
+      .catch(() => { missing.forEach(item => mediaRequested.delete(item.id)); });
+  }
+
+  function setFolderOriginFromDock() {
+    const trigger = favoritesDock.querySelector('.favorites-toggle') || favoritesDock;
+    const rect = trigger.getBoundingClientRect();
+    if (!rect.width && !rect.height) return;
+    const dx = Math.round((rect.left + rect.width / 2) - (window.innerWidth / 2));
+    const dy = Math.round((rect.top + rect.height / 2) - (window.innerHeight / 2));
+    favoritesOverlay.style.setProperty('--fav-origin-x', `${dx}px`);
+    favoritesOverlay.style.setProperty('--fav-origin-y', `${dy}px`);
+  }
+
+  function openFavoritesFolder(focusId = null) {
+    if (favoritesCloseTimer) { clearTimeout(favoritesCloseTimer); favoritesCloseTimer = null; }
+    if (focusId) favoritesActiveId = focusId;
+    favoritesOpen = true;
+    setFolderOriginFromDock();
+    favoritesOverlay.hidden = false;
+    favoritesOverlay.classList.remove('is-closing');
+    renderFavorites();
+    haptic([10, 20, 12]);
+    requestAnimationFrame(() => {
+      favoritesOverlay.classList.add('is-open');
+      document.body.classList.add('has-favorites-open');
+    });
+    hydrateFavoritePhotos();
+  }
+
+  function closeFavoritesFolder({ immediate = false } = {}) {
+    if (!favoritesOpen && favoritesOverlay.hidden) return;
+    favoritesOpen = false;
+    document.body.classList.remove('has-favorites-open');
+    renderFavoritesDock();
+    if (immediate) {
+      favoritesOverlay.classList.remove('is-open', 'is-closing');
+      favoritesOverlay.hidden = true;
+      favoritesOverlay.innerHTML = '';
+      return;
+    }
+    setFolderOriginFromDock();
+    favoritesOverlay.classList.remove('is-open');
+    favoritesOverlay.classList.add('is-closing');
+    haptic(8);
+    if (favoritesCloseTimer) clearTimeout(favoritesCloseTimer);
+    favoritesCloseTimer = setTimeout(() => {
+      favoritesCloseTimer = null;
+      if (!favoritesOpen) {
+        favoritesOverlay.classList.remove('is-closing');
+        favoritesOverlay.hidden = true;
+        favoritesOverlay.innerHTML = '';
+      }
+    }, 280);
+  }
+
+  function getFilteredFavorites() {
+    const q = favoritesQuery.trim().toLowerCase();
+    if (!q) return favorites;
+    return favorites.filter(item => {
+      const hay = `${item.brand || ''} ${item.name || ''} ${item.intro || ''} ${item.priceRef || ''} ${(item.reasonTags || []).map(t => t.label).join(' ')}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function renderFavoritesDock() {
+    const count = favorites.length;
+    const quickChips = count
+      ? `<div class="favorites-quick-pills">${favorites.slice(0, 8).map(item => `<button type="button" class="favorites-pill" data-fav-open-item="${escape(item.id)}" title="${escape(item.brand ? `${item.brand} · ${item.name}` : item.name)}"><strong>${escape(item.brand || '好礼')}</strong><span>${escape(item.name)}</span></button>`).join('')}</div>`
+      : '<span class="favorites-bar-hint">点击礼物卡上的「加入收藏」即可装进文件夹</span>';
+    favoritesDock.innerHTML = `<div class="favorites-bar">
+      <button type="button" class="favorites-toggle" data-fav-toggle aria-expanded="${String(favoritesOpen)}">
+        <span class="fav-mini-folder" aria-hidden="true"><svg width="15" height="13" viewBox="0 0 18 15" fill="none"><path d="M1.5 3.2C1.5 2.09 2.39 1.2 3.5 1.2H6.7C7.34 1.2 7.94 1.5 8.32 2.02L9.06 3.02C9.3 3.35 9.69 3.55 10.1 3.55H14.5C15.6 3.55 16.5 4.45 16.5 5.55V11.8C16.5 12.9 15.6 13.8 14.5 13.8H3.5C2.39 13.8 1.5 12.9 1.5 11.8V3.2Z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.35"/></svg></span>
+        <span>收藏夹</span>
+        <span class="favorites-count">${count}</span>
+      </button>
+      ${quickChips}
+    </div>`;
+  }
+
+  function renderFavoritesOverlay({ keepSearchFocus = false } = {}) {
+    if (!favoritesOpen) return;
     const activeEl = document.activeElement;
     const caret = keepSearchFocus && activeEl?.classList?.contains('favorites-search') ? activeEl.selectionStart : null;
     const count = favorites.length;
-    const q = favoritesQuery.trim().toLowerCase();
-    const filtered = q ? favorites.filter(item => {
-      const hay = `${item.brand || ''} ${item.name || ''} ${item.priceRef || ''} ${(item.reasonTags || []).map(t => t.label).join(' ')}`.toLowerCase();
-      return hay.includes(q);
-    }) : favorites;
+    const filtered = getFilteredFavorites();
     const tones = new Set(['blue', 'purple', 'green', 'pink', 'amber', 'teal']);
     const inBatch = new Set((session.turn?.candidates || []).map(item => item.id));
-    const panelHtml = favoritesOpen ? `<div class="favorites-panel" role="region" aria-label="已收藏的商品">
-      <div class="favorites-panel-head"><strong>收藏列表（${count}）</strong><div class="favorites-head-actions">${count ? '<button type="button" class="favorites-link" data-fav-clear>清空</button>' : ''}<button type="button" class="favorites-link" data-fav-toggle>收起</button></div></div>
-      ${count ? `<input type="search" class="favorites-search" value="${escape(favoritesQuery)}" placeholder="搜索已收藏的礼物、品牌或理由" aria-label="搜索已收藏的商品" />` : ''}
-      <div class="favorites-list">${filtered.length ? filtered.map(item => {
-        const imgUrl = safeUrl(item.imageUrl || media.get(item.id)?.imageUrl || '');
-        const tags = (item.reasonTags || []).slice(0, 3).map(tag => `<span class="agent-reason-tag" data-tag-tone="${tones.has(tag.tone) ? tag.tone : 'blue'}">${escape(tag.label)}</span>`).join('');
-        const located = inBatch.has(item.id);
-        return `<div class="favorites-item" data-fav-item="${escape(item.id)}">
-          <div class="favorites-thumb">${imgUrl ? `<img src="${escape(imgUrl)}" alt="${escape(item.name)}" referrerpolicy="no-referrer" />` : `<span>${escape((item.brand || item.name || '礼').slice(0, 2))}</span>`}</div>
-          <div class="favorites-info"><p class="favorites-brand">${escape(item.brand || '精选好礼')}</p><h4>${escape(item.name)}</h4><p class="favorites-price">${escape(item.priceRef || '')}</p>${tags ? `<div class="favorites-tags">${tags}</div>` : ''}</div>
-          <div class="favorites-item-actions"><button type="button" class="agent-option favorites-locate" data-fav-locate="${escape(item.id)}">${located ? '定位卡片' : '再看看这款'}</button><button type="button" class="favorites-remove" data-fav-remove="${escape(item.id)}" aria-label="移除 ${escape(item.name)}">移除</button></div>
-        </div>`;
-      }).join('') : `<p class="favorites-empty">${count ? '没有找到匹配的收藏商品。' : '还没有收藏的礼物，看到心仪的点「加入收藏」就会出现在这里。'}</p>`}</div>
-    </div>` : '';
-    const quickChips = count ? `<div class="favorites-quick-pills">${favorites.slice(0, 8).map(item => `<button type="button" class="favorites-pill" data-fav-locate="${escape(item.id)}" title="${escape(item.brand ? `${item.brand} · ${item.name}` : item.name)}"><strong>${escape(item.brand || '好礼')}</strong><span>${escape(item.name)}</span></button>`).join('')}</div>` : '<span class="favorites-bar-hint">点击礼物卡上的「加入收藏」即可保存</span>';
-    favoritesDock.innerHTML = `${panelHtml}<div class="favorites-bar">
-      <button type="button" class="favorites-toggle" data-fav-toggle aria-expanded="${String(favoritesOpen)}"><span>收藏列表</span><span class="favorites-count">${count}</span><span class="favorites-chevron" aria-hidden="true">${favoritesOpen ? '▾' : '▴'}</span></button>
-      ${quickChips}
-    </div>`;
-    if (keepSearchFocus && favoritesOpen) {
-      const searchInput = favoritesDock.querySelector('.favorites-search');
+
+    let activeIdx = filtered.findIndex(item => item.id === favoritesActiveId);
+    if (activeIdx < 0) activeIdx = 0;
+    if (filtered[activeIdx]) favoritesActiveId = filtered[activeIdx].id;
+
+    // Order stack so active item is depth 0 (front), followed by up to 3 peeking cards behind it.
+    const ordered = filtered.length
+      ? [...filtered.slice(activeIdx), ...filtered.slice(0, activeIdx)]
+      : [];
+    const activeItem = ordered[0] || null;
+    const activeImg = activeItem ? safeUrl(activeItem.imageUrl || media.get(activeItem.id)?.imageUrl || '') : '';
+    const updatedLabel = activeItem?.savedAt
+      ? new Date(activeItem.savedAt).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })
+      : '随时可看';
+
+    const renderFavCard = (item, idx) => {
+      const imgUrl = safeUrl(item.imageUrl || media.get(item.id)?.imageUrl || '');
+      const tags = (item.reasonTags || []).slice(0, 3).map(tag => `<span class="agent-reason-tag" data-tag-tone="${tones.has(tag.tone) ? tag.tone : 'blue'}">${escape(tag.label)}</span>`).join('');
+      const introText = String(item.intro || (Array.isArray(item.reasons) && item.reasons[0]) || '已收藏的精选礼物方向，点击可回到对话继续评估。').trim();
+      const sourceHref = safeUrl(item.sourcePageUrl || '');
+      const located = inBatch.has(item.id);
+      const isStack = favoritesViewMode === 'stack';
+      const depth = Math.min(idx, 4);
+      const hiddenInStack = isStack && idx > 3 ? ' is-stacked-hidden' : '';
+      return `<article class="favorites-item fav-card${idx === 0 && isStack ? ' is-front' : ''}${hiddenInStack}" data-fav-item="${escape(item.id)}" data-depth="${depth}" data-fav-select="${escape(item.id)}">
+        <header class="fav-card-head">
+          <span class="fav-card-brand">${escape(item.brand || '精选好礼')}</span>
+          <span class="fav-card-price">${escape(item.priceRef || '参考待核实')}</span>
+        </header>
+        <div class="fav-card-body">
+          <div class="fav-card-photo">${imgUrl ? `<img src="${escape(imgUrl)}" alt="${escape(item.name)}" referrerpolicy="no-referrer" />` : `<span class="fav-card-monogram">${escape((item.brand || item.name || '礼').slice(0, 2))}</span>`}</div>
+          <div class="fav-card-copy">
+            <h4>${escape(item.name)}</h4>
+            <p class="fav-card-intro">${escape(introText)}</p>
+            ${tags ? `<div class="favorites-tags">${tags}</div>` : ''}
+          </div>
+        </div>
+        <footer class="fav-card-foot">
+          <button type="button" class="agent-option favorites-locate" data-fav-locate="${escape(item.id)}">${located ? '定位卡片' : '继续评估'}</button>
+          ${sourceHref ? `<a class="fav-source-link" href="${escape(sourceHref)}" target="_blank" rel="noopener noreferrer">来源</a>` : ''}
+          <button type="button" class="favorites-remove" data-fav-remove="${escape(item.id)}" aria-label="移除 ${escape(item.name)}">移除</button>
+        </footer>
+      </article>`;
+    };
+
+    const cardsHtml = ordered.length
+      ? ordered.map(renderFavCard).join('')
+      : `<div class="fav-empty-card"><p class="favorites-empty">${count ? '没有找到匹配的收藏商品。' : '文件夹还是空的，看到心仪礼物点「加入收藏」就会收进这里。'}</p></div>`;
+
+    const counterText = filtered.length > 1 && favoritesViewMode === 'stack'
+      ? `${activeIdx + 1} / ${filtered.length} 件好礼 · ${updatedLabel}`
+      : `${count} 件好礼 · ${updatedLabel}`;
+
+    favoritesOverlay.innerHTML = `<div class="favorites-backdrop" data-fav-close></div>
+      <div class="favorites-panel fav-folder-shell" role="dialog" aria-modal="true" aria-label="收藏夹" data-view="${favoritesViewMode}">
+        <div class="fav-top-bar">
+          ${count ? `<label class="fav-search-wrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" class="favorites-search" value="${escape(favoritesQuery)}" placeholder="搜索品牌、商品或简介" aria-label="搜索已收藏的商品" /></label>` : '<span class="fav-top-spacer"></span>'}
+          <div class="fav-top-actions">
+            ${count ? '<button type="button" class="fav-top-btn" data-fav-clear>清空</button>' : ''}
+            <button type="button" class="fav-top-btn fav-close-btn" data-fav-toggle aria-label="收起收藏夹">收起</button>
+          </div>
+        </div>
+        <div class="fav-folder-stage" data-fav-folder>
+          <div class="fav-folder-back" aria-hidden="true">
+            <span class="fav-folder-tab"></span>
+            <div class="fav-folder-cover"${activeImg ? ` style="background-image:url('${escape(activeImg)}')"` : ''}></div>
+          </div>
+          <div class="fav-folder-cards" data-fav-cards>${cardsHtml}</div>
+          <div class="fav-folder-front" data-fav-front>
+            <svg class="fav-front-shape" viewBox="0 0 420 156" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M26,20 L132,20 C150,20 158,34 176,34 L394,34 C408,34 420,46 420,60 L420,130 C420,144 408,156 394,156 L26,156 C12,156 0,144 0,130 L0,46 C0,32 12,20 26,20 Z" />
+            </svg>
+            <div class="fav-folder-glint" aria-hidden="true"></div>
+            <div class="fav-front-content">
+              <div class="fav-front-info">
+                <strong class="fav-front-title">收藏夹</strong>
+                <span class="fav-front-meta">${escape(counterText)}</span>
+              </div>
+              <div class="fav-front-controls">
+                ${filtered.length > 1 && favoritesViewMode === 'stack' ? '<button type="button" class="fav-squircle" data-fav-prev aria-label="上一张收藏">‹</button><button type="button" class="fav-squircle" data-fav-next aria-label="下一张收藏">›</button>' : ''}
+                ${count > 1 ? `<button type="button" class="fav-squircle fav-squircle-dark" data-fav-mode title="${favoritesViewMode === 'stack' ? '展开全部列表' : '切换文件夹叠放'}" aria-label="${favoritesViewMode === 'stack' ? '展开全部列表' : '切换文件夹叠放'}">${favoritesViewMode === 'stack' ? '•••' : '叠'}</button>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+    bindFolderTactile();
+    if (keepSearchFocus) {
+      const searchInput = favoritesOverlay.querySelector('.favorites-search');
       if (searchInput) {
         searchInput.focus();
         if (caret != null) searchInput.setSelectionRange(caret, caret);
@@ -246,14 +431,87 @@
     }
   }
 
+  function renderFavorites(options = {}) {
+    renderFavoritesDock();
+    renderFavoritesOverlay(options);
+  }
+
+  function cycleFavorite(delta) {
+    const filtered = getFilteredFavorites();
+    if (filtered.length < 2) return;
+    let idx = filtered.findIndex(item => item.id === favoritesActiveId);
+    if (idx < 0) idx = 0;
+    idx = (idx + delta + filtered.length) % filtered.length;
+    favoritesActiveId = filtered[idx].id;
+    haptic(10);
+    renderFavoritesOverlay();
+  }
+
+  function bindFolderTactile() {
+    const folder = favoritesOverlay.querySelector('[data-fav-folder]');
+    const front = favoritesOverlay.querySelector('[data-fav-front]');
+    if (!folder) return;
+    let touchStart = null;
+
+    const updateTilt = (clientX, clientY) => {
+      if (favoritesViewMode !== 'stack') return;
+      const rect = folder.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width) * 2 - 1));
+      const ny = Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height) * 2 - 1));
+      folder.style.setProperty('--tilt-x', `${(-ny * 4.5).toFixed(2)}deg`);
+      folder.style.setProperty('--tilt-y', `${(nx * 5.5).toFixed(2)}deg`);
+      folder.style.setProperty('--glint-x', `${Math.round(((nx + 1) / 2) * 100)}%`);
+      folder.style.setProperty('--glint-y', `${Math.round(((ny + 1) / 2) * 100)}%`);
+    };
+
+    const resetTilt = () => {
+      folder.classList.remove('is-touched', 'is-pressed');
+      folder.style.setProperty('--tilt-x', '0deg');
+      folder.style.setProperty('--tilt-y', '0deg');
+    };
+
+    folder.addEventListener('pointerenter', () => folder.classList.add('is-touched'));
+    folder.addEventListener('pointermove', event => {
+      if (event.pointerType === 'mouse' || touchStart) updateTilt(event.clientX, event.clientY);
+    });
+    folder.addEventListener('pointerleave', resetTilt);
+    folder.addEventListener('pointerdown', event => {
+      if (event.target.closest('button, a, input')) return;
+      touchStart = { x: event.clientX, y: event.clientY, onFront: Boolean(event.target.closest('[data-fav-front]')) };
+      folder.classList.add('is-touched', 'is-pressed');
+      updateTilt(event.clientX, event.clientY);
+      spawnTouchRipple(front || folder, event.clientX, event.clientY);
+      haptic(12);
+    });
+    folder.addEventListener('pointerup', event => {
+      const start = touchStart;
+      touchStart = null;
+      folder.classList.remove('is-pressed');
+      if (!start) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (favoritesViewMode === 'stack' && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+        cycleFavorite(dx < 0 ? 1 : -1);
+      } else if (start.onFront && dy > 70 && Math.abs(dy) > Math.abs(dx)) {
+        closeFavoritesFolder();
+      } else if (event.pointerType !== 'mouse') {
+        setTimeout(() => folder.classList.remove('is-touched'), 360);
+      }
+    });
+    folder.addEventListener('pointercancel', () => { touchStart = null; resetTilt(); });
+  }
+
   function toggleFavorite(id) {
     const existing = favorites.findIndex(item => item.id === id);
     if (existing >= 0) {
       favorites.splice(existing, 1);
+      if (favoritesActiveId === id) favoritesActiveId = favorites[0]?.id || null;
       persistFavorites();
       syncFavoriteButtons();
       renderFavorites();
-      showStatus('已从收藏列表中移除。');
+      haptic(8);
+      showStatus('已从收藏夹中移除。');
       return;
     }
     const candidate = (session.turn?.candidates || []).find(item => item.id === id);
@@ -265,15 +523,25 @@
       brand: candidate.brand || '',
       priceRef: candidate.priceRef || '',
       intro: candidate.intro || '',
+      reasons: Array.isArray(candidate.reasons) ? candidate.reasons.slice(0, 2) : [],
       reasonTags: Array.isArray(candidate.reasonTags) ? candidate.reasonTags.slice(0, 3) : [],
       imageUrl: savedMedia?.verified && safeUrl(savedMedia.imageUrl) ? savedMedia.imageUrl : '',
+      sourcePageUrl: safeUrl(candidate.sourcePageUrl || candidate.productUrl || ''),
       savedAt: new Date().toISOString()
     });
     favorites = favorites.slice(0, 50);
+    favoritesActiveId = candidate.id;
     persistFavorites();
     syncFavoriteButtons();
     renderFavorites();
-    showStatus(`已将「${candidate.name}」加入收藏。`);
+    haptic([10, 18, 12]);
+    const toggleBtn = favoritesDock.querySelector('.favorites-toggle');
+    if (toggleBtn) {
+      toggleBtn.classList.remove('is-pop');
+      void toggleBtn.offsetWidth;
+      toggleBtn.classList.add('is-pop');
+    }
+    showStatus(`已将「${candidate.name}」放进收藏夹。`);
   }
 
   function locateFavorite(id) {
@@ -281,13 +549,11 @@
     if (!item) return;
     const stage = stream.querySelector('.agent-deck-stage');
     if (stage && typeof stage._focusProduct === 'function' && stage._focusProduct(id)) {
-      favoritesOpen = false;
-      renderFavorites();
+      closeFavoritesFolder();
       stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    favoritesOpen = false;
-    renderFavorites();
+    closeFavoritesFolder();
     const label = item.brand ? `${item.brand} ${item.name}` : item.name;
     input.value = `我想再看看之前收藏的「${label}」（${item.priceRef || '参考待确认'}），帮我结合现在的需求评估一下。`;
     input.focus();
@@ -296,18 +562,68 @@
 
   favoritesDock.addEventListener('click', event => {
     const toggle = event.target.closest('[data-fav-toggle]');
-    if (toggle) { favoritesOpen = !favoritesOpen; renderFavorites(); return; }
+    if (toggle) {
+      if (favoritesOpen) closeFavoritesFolder();
+      else openFavoritesFolder();
+      return;
+    }
+    const openItem = event.target.closest('[data-fav-open-item]');
+    if (openItem) {
+      openFavoritesFolder(openItem.dataset.favOpenItem);
+      return;
+    }
+    const locate = event.target.closest('[data-fav-locate]');
+    if (locate) locateFavorite(locate.dataset.favLocate);
+  });
+
+  favoritesOverlay.addEventListener('click', event => {
+    if (event.target.closest('[data-fav-close]') || event.target.closest('[data-fav-toggle]')) {
+      closeFavoritesFolder();
+      return;
+    }
     const clear = event.target.closest('[data-fav-clear]');
-    if (clear) { favorites = []; favoritesQuery = ''; persistFavorites(); syncFavoriteButtons(); renderFavorites(); showStatus('已清空收藏列表。'); return; }
+    if (clear) {
+      favorites = []; favoritesQuery = ''; favoritesActiveId = null;
+      persistFavorites(); syncFavoriteButtons(); renderFavorites();
+      haptic(12); showStatus('已清空收藏夹。');
+      return;
+    }
     const remove = event.target.closest('[data-fav-remove]');
     if (remove) { toggleFavorite(remove.dataset.favRemove); return; }
     const locate = event.target.closest('[data-fav-locate]');
-    if (locate) { locateFavorite(locate.dataset.favLocate); }
+    if (locate) { locateFavorite(locate.dataset.favLocate); return; }
+    if (event.target.closest('[data-fav-prev]')) { cycleFavorite(-1); return; }
+    if (event.target.closest('[data-fav-next]')) { cycleFavorite(1); return; }
+    if (event.target.closest('[data-fav-mode]')) {
+      favoritesViewMode = favoritesViewMode === 'stack' ? 'list' : 'stack';
+      haptic(12);
+      renderFavoritesOverlay();
+      return;
+    }
+    const card = event.target.closest('[data-fav-select]');
+    if (card && !event.target.closest('button, a') && favoritesViewMode === 'stack') {
+      const selectedId = card.dataset.favSelect;
+      if (selectedId && selectedId !== favoritesActiveId) {
+        favoritesActiveId = selectedId;
+        haptic(10);
+        renderFavoritesOverlay();
+      }
+    }
   });
-  favoritesDock.addEventListener('input', event => {
+
+  favoritesOverlay.addEventListener('input', event => {
     if (!event.target.classList.contains('favorites-search')) return;
     favoritesQuery = event.target.value;
-    renderFavorites({ keepSearchFocus: true });
+    renderFavoritesOverlay({ keepSearchFocus: true });
+  });
+
+  document.addEventListener('keydown', event => {
+    if (!favoritesOpen) return;
+    if (event.key === 'Escape') { closeFavoritesFolder(); }
+    else if (favoritesViewMode === 'stack' && document.activeElement?.tagName !== 'INPUT') {
+      if (event.key === 'ArrowLeft') cycleFavorite(-1);
+      else if (event.key === 'ArrowRight') cycleFavorite(1);
+    }
   });
 
   function renderCandidate(candidate, index) {
