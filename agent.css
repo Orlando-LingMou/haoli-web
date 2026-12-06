@@ -231,7 +231,7 @@ button:active:not(:disabled) { transform: scale(.96); }
 .agent-web-sources a:hover { text-decoration: underline; }
 
 .agent-actions .btn-primary.is-favorited { color: #206044; background: linear-gradient(145deg, rgba(232,248,238,.94), rgba(212,240,224,.82)); border-color: rgba(255,255,255,.94); }
-.app-shell { transition: filter .42s cubic-bezier(.22,1,.36,1), transform .42s cubic-bezier(.22,1,.36,1); }
+.app-shell { transition: filter 1.12s cubic-bezier(.22,1,.36,1), transform 1.12s cubic-bezier(.22,1,.36,1); }
 body.has-favorites-open .app-shell { filter: blur(7px) saturate(1.08); transform: scale(.986); }
 .favorites-dock { position: relative; margin-bottom: 8px; min-width: 0; }
 .favorites-bar { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 10px 5px 6px; border-radius: 999px; border: 1px solid var(--glass-border); background: rgba(255,255,255,.66); backdrop-filter: saturate(170%) blur(20px); -webkit-backdrop-filter: saturate(170%) blur(20px); box-shadow: 6px 8px 18px rgba(118,140,162,.11), -4px -4px 12px rgba(255,255,255,.86), inset 1px 1px 1px #fff; }
@@ -255,13 +255,13 @@ body.has-favorites-open .app-shell { filter: blur(7px) saturate(1.08); transform
 .favorites-overlay { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
 .favorites-overlay[hidden] { display: none; }
 .favorites-overlay.is-closing { pointer-events: none; }
-.favorites-backdrop { position: fixed; inset: 0; background: rgba(210,226,242,0); backdrop-filter: saturate(100%) blur(0px); -webkit-backdrop-filter: saturate(100%) blur(0px); opacity: 0; transition: opacity .42s cubic-bezier(.22,1,.36,1), background .42s cubic-bezier(.22,1,.36,1), backdrop-filter .44s cubic-bezier(.22,1,.36,1), -webkit-backdrop-filter .44s cubic-bezier(.22,1,.36,1); }
+.favorites-backdrop { position: fixed; inset: 0; background: rgba(210,226,242,0); backdrop-filter: saturate(100%) blur(0px); -webkit-backdrop-filter: saturate(100%) blur(0px); opacity: 0; transition: opacity 1.12s cubic-bezier(.22,1,.36,1), background 1.12s cubic-bezier(.22,1,.36,1), backdrop-filter 1.14s cubic-bezier(.22,1,.36,1), -webkit-backdrop-filter 1.14s cubic-bezier(.22,1,.36,1); }
 .favorites-overlay.is-open .favorites-backdrop { opacity: 1; background: rgba(212,228,244,.42); backdrop-filter: saturate(175%) blur(24px); -webkit-backdrop-filter: saturate(175%) blur(24px); }
-.favorites-overlay.is-closing .favorites-backdrop { opacity: 0; backdrop-filter: saturate(100%) blur(0px); -webkit-backdrop-filter: saturate(100%) blur(0px); transition-duration: .26s; }
+.favorites-overlay.is-closing .favorites-backdrop { opacity: 0; backdrop-filter: saturate(100%) blur(0px); -webkit-backdrop-filter: saturate(100%) blur(0px); transition-duration: .54s; }
 
-.fav-folder-shell { position: relative; z-index: 2; width: min(92vw, 456px); max-height: calc(100dvh - 36px); display: flex; flex-direction: column; align-items: center; gap: 14px; transform: translate(var(--fav-origin-x, 0px), var(--fav-origin-y, 240px)) scale(.30); opacity: 0; transition: transform .46s cubic-bezier(.22,1.12,.36,1), opacity .32s ease; will-change: transform, opacity; }
+.fav-folder-shell { position: relative; z-index: 2; width: min(92vw, 456px); max-height: calc(100dvh - 36px); display: flex; flex-direction: column; align-items: center; gap: 14px; transform: translate(var(--fav-origin-x, 0px), var(--fav-origin-y, 240px)) scale(.30); opacity: 0; transition: transform 1.16s cubic-bezier(.18,1.06,.30,1), opacity .82s ease; will-change: transform, opacity; }
 .favorites-overlay.is-open .fav-folder-shell { transform: translate(0, 0) scale(1); opacity: 1; }
-.favorites-overlay.is-closing .fav-folder-shell { transform: translate(var(--fav-origin-x, 0px), var(--fav-origin-y, 240px)) scale(.26); opacity: 0; transition: transform .26s cubic-bezier(.4,0,1,1), opacity .22s ease; }
+.favorites-overlay.is-closing .fav-folder-shell { transform: translate(var(--fav-origin-x, 0px), var(--fav-origin-y, 240px)) scale(.26); opacity: 0; transition: transform .54s cubic-bezier(.4,0,.2,1), opacity .44s ease; }
 
 .fav-top-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .fav-top-spacer { flex: 1; }
@@ -273,39 +273,69 @@ body.has-favorites-open .app-shell { filter: blur(7px) saturate(1.08); transform
 .fav-top-btn:active { transform: scale(.93); }
 .fav-close-btn { color: #1d5487; background: linear-gradient(145deg, rgba(240,248,255,.92), rgba(222,238,253,.84)); }
 
-.fav-folder-stage { position: relative; width: 100%; padding-top: 94px; transform-style: preserve-3d; transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform .24s cubic-bezier(.22,1,.36,1); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.fav-folder-stage { position: relative; width: 100%; padding-top: 96px; transform-style: preserve-3d; transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform .24s cubic-bezier(.22,1,.36,1); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .fav-folder-stage.is-pressed { transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(.974) translateY(3px); }
+
+/* Translucent frosted sleeve that softly veils cards while tucked inside the folder (image.png) */
+.fav-folder-stage::after { content: ""; position: absolute; left: 0; right: 0; top: 112px; bottom: 0; z-index: 6; border-radius: 32px; border: 1px solid rgba(255,255,255,.92); background: linear-gradient(168deg, rgba(235,244,253,.72), rgba(214,230,248,.82)); backdrop-filter: saturate(170%) blur(9px); -webkit-backdrop-filter: saturate(170%) blur(9px); box-shadow: inset 0 2px 3px rgba(255,255,255,.92); pointer-events: none; opacity: 0; transform: translateY(36px) scaleY(.76); transform-origin: center bottom; transition: opacity .62s cubic-bezier(.22,1,.36,1), transform .68s cubic-bezier(.22,1.08,.36,1); }
+.fav-folder-shell[data-view="stack"][data-expanded="false"] .fav-folder-stage { cursor: pointer; }
+.fav-folder-shell[data-view="stack"][data-expanded="false"] .fav-folder-stage::after { opacity: 1; transform: translateY(0) scaleY(1); }
+.fav-folder-shell[data-view="stack"][data-expanded="false"] .fav-folder-stage.is-touched::after { transform: translateY(6px) scaleY(.97); }
 
 /* Folder back plate with classic raised tab + ambient cover color bleed */
 .fav-folder-back { position: absolute; left: 0; right: 0; top: 112px; bottom: 0; border-radius: 32px; overflow: visible; background: linear-gradient(155deg, rgba(228,240,252,.94), rgba(203,222,242,.88)); border: 1px solid rgba(255,255,255,.88); box-shadow: 0 28px 60px rgba(72,96,126,.24), 0 8px 20px rgba(72,96,126,.12), inset 0 1.5px 2px #fff; }
 .fav-folder-tab { position: absolute; right: 20px; top: -22px; width: 138px; height: 32px; border-radius: 18px 18px 0 0; background: linear-gradient(180deg, rgba(235,245,255,.94), rgba(214,230,247,.90)); border: 1px solid rgba(255,255,255,.88); border-bottom: 0; box-shadow: inset 0 1.5px 1px #fff; }
 .fav-folder-cover { position: absolute; inset: 0; border-radius: 31px; background: radial-gradient(circle at 20% 20%, rgba(126,184,244,.52), transparent 58%), radial-gradient(circle at 82% 28%, rgba(244,174,160,.45), transparent 55%), linear-gradient(135deg, rgba(164,198,236,.35), rgba(226,238,250,.28)); background-size: cover; background-position: center; filter: blur(18px) saturate(1.38); opacity: .62; transform: scale(1.06); pointer-events: none; overflow: hidden; }
 
-/* Layered peeking cards inside the folder pocket (reference: image_2.png center folder) */
+/* Distinct harmonious pastel glass tints per card (keeping HaoLi's airy liquid-glass aesthetic) */
+.fav-card { position: relative; border-radius: 22px; border: 1px solid rgba(255,255,255,.98); background: linear-gradient(162deg, #ffffff 0%, #eff6ff 100%); box-shadow: 0 14px 32px rgba(68,92,122,.16), 0 2px 6px rgba(68,92,122,.08), inset 0 1px 0 #fff; padding: 14px 15px 13px; display: flex; flex-direction: column; gap: 10px; transition: transform .78s cubic-bezier(.22,1.14,.36,1), opacity .42s ease, box-shadow .32s ease; user-select: text; -webkit-user-select: text; }
+.fav-card[data-tint="0"] { background: linear-gradient(162deg, #ffffff 0%, #eaf4ff 100%); }
+.fav-card[data-tint="1"] { background: linear-gradient(162deg, #ffffff 0%, #fff0f4 100%); }
+.fav-card[data-tint="2"] { background: linear-gradient(162deg, #ffffff 0%, #ebfaf2 100%); }
+.fav-card[data-tint="3"] { background: linear-gradient(162deg, #ffffff 0%, #fff6e8 100%); }
+.fav-card[data-tint="4"] { background: linear-gradient(162deg, #ffffff 0%, #f3efff 100%); }
+.fav-card[data-tint="5"] { background: linear-gradient(162deg, #ffffff 0%, #e9f9fa 100%); }
+
+/* Layered cards inside the folder pocket */
 .fav-folder-cards { position: relative; z-index: 3; min-height: 238px; padding: 0 18px; }
-.fav-card { position: relative; border-radius: 22px; border: 1px solid rgba(255,255,255,.98); background: #ffffff; box-shadow: 0 14px 32px rgba(68,92,122,.16), 0 2px 6px rgba(68,92,122,.08), inset 0 1px 0 #fff; padding: 14px 15px 13px; display: flex; flex-direction: column; gap: 10px; transition: transform .36s cubic-bezier(.34,1.38,.64,1), opacity .28s ease, box-shadow .28s ease; user-select: text; -webkit-user-select: text; }
-
 .fav-folder-shell[data-view="stack"] .fav-folder-cards { height: 244px; }
-.fav-folder-shell[data-view="stack"] .fav-card { position: absolute; left: 18px; right: 18px; top: 0; cursor: pointer; transform-origin: center bottom; }
-.fav-folder-shell[data-view="stack"] .fav-card[data-depth="0"] { z-index: 5; transform: translateY(0) scale(1) rotate(0deg); cursor: default; background: #ffffff; }
-.fav-folder-shell[data-view="stack"] .fav-card[data-depth="1"] { z-index: 4; transform: translateY(-33px) scale(.955) rotate(-1.5deg); background: #f7fbff; }
-.fav-folder-shell[data-view="stack"] .fav-card[data-depth="2"] { z-index: 3; transform: translateY(-64px) scale(.91) rotate(1.7deg); background: #eef5fc; }
-.fav-folder-shell[data-view="stack"] .fav-card[data-depth="3"] { z-index: 2; transform: translateY(-92px) scale(.865) rotate(-2deg); background: #e5effa; }
-.fav-folder-shell[data-view="stack"] .fav-card.is-stacked-hidden { opacity: 0; pointer-events: none; transform: translateY(-82px) scale(.82); }
+.fav-folder-shell[data-view="stack"] .fav-card { position: absolute; left: 18px; right: 18px; top: 0; cursor: pointer; transform-origin: center 130%; }
 
-/* Tactile lift when hovering or touching the folder */
-.fav-folder-shell[data-view="stack"] .fav-folder-stage.is-touched .fav-card[data-depth="0"] { transform: translateY(-5px) scale(1.01); box-shadow: 0 20px 42px rgba(68,92,122,.20), inset 0 1px 0 #fff; }
-.fav-folder-shell[data-view="stack"] .fav-folder-stage.is-touched .fav-card[data-depth="1"] { transform: translateY(-42px) scale(.96) rotate(-2.2deg); }
-.fav-folder-shell[data-view="stack"] .fav-folder-stage.is-touched .fav-card[data-depth="2"] { transform: translateY(-76px) scale(.915) rotate(2.4deg); }
-.fav-folder-shell[data-view="stack"] .fav-folder-stage.is-touched .fav-card[data-depth="3"] { transform: translateY(-106px) scale(.87) rotate(-2.8deg); }
-.fav-folder-shell[data-view="stack"] .fav-card:not([data-depth="0"]):hover { filter: brightness(1.02); box-shadow: 0 18px 36px rgba(68,92,122,.22); }
+/* State 1: Tucked inside the translucent folder sleeve (image.png) */
+.fav-folder-shell[data-view="stack"][data-expanded="false"] .fav-card { pointer-events: none; }
+.fav-folder-shell[data-view="stack"][data-expanded="false"] .fav-card[data-depth="0"] { z-index: 5; transform: translate(0, 34px) scale(.955) rotate(0deg); }
+.fav-folder-shell[data-view="stack"][data-expanded="false"] .fav-card[data-depth="1"] { z-index: 4; transform: translate(0, 14px) scale(.925) rotate(-.8deg); }
+.fav-folder-shell[data-view="stack"][data-expanded="false"] .fav-card[data-depth="2"] { z-index: 3; transform: translate(0, -4px) scale(.895) rotate(1.1deg); }
+.fav-folder-shell[data-view="stack"][data-expanded="false"] .fav-card[data-depth="3"] { z-index: 2; transform: translate(0, -18px) scale(.865) rotate(-1.4deg); }
+.fav-folder-shell[data-view="stack"][data-expanded="false"] .fav-folder-stage.is-touched .fav-card[data-depth="0"] { transform: translate(0, 24px) scale(.965) rotate(0deg); }
+.fav-folder-shell[data-view="stack"][data-expanded="false"] .fav-folder-stage.is-touched .fav-card[data-depth="1"] { transform: translate(4px, 4px) scale(.935) rotate(1.4deg); }
+.fav-folder-shell[data-view="stack"][data-expanded="false"] .fav-folder-stage.is-touched .fav-card[data-depth="2"] { transform: translate(-4px, -14px) scale(.905) rotate(-1.8deg); }
+
+/* State 2: Clicked -> popped up and fanned out like a hand of cards (image_2.png + fan) */
+.fav-folder-shell[data-view="stack"][data-expanded="true"] .fav-card[data-depth="0"] { z-index: 5; transform: translate(0, -10px) scale(1) rotate(0deg); transition-delay: 0ms; }
+.fav-folder-shell[data-view="stack"][data-expanded="true"] .fav-card[data-depth="1"] { z-index: 4; transform: translate(22px, -40px) scale(.95) rotate(4.2deg); transition-delay: 45ms; }
+.fav-folder-shell[data-view="stack"][data-expanded="true"] .fav-card[data-depth="2"] { z-index: 3; transform: translate(-24px, -68px) scale(.90) rotate(-5.2deg); transition-delay: 90ms; }
+.fav-folder-shell[data-view="stack"][data-expanded="true"] .fav-card[data-depth="3"] { z-index: 2; transform: translate(16px, -94px) scale(.855) rotate(7deg); transition-delay: 135ms; }
+.fav-folder-shell[data-view="stack"] .fav-card.is-stacked-hidden { opacity: 0; pointer-events: none; transform: translate(0, -64px) scale(.80); }
+
+/* Tactile lift when hovering or touching the fanned folder */
+.fav-folder-shell[data-view="stack"][data-expanded="true"] .fav-folder-stage.is-touched .fav-card[data-depth="0"] { transform: translate(0, -16px) scale(1.012); box-shadow: 0 22px 44px rgba(68,92,122,.20), inset 0 1px 0 #fff; }
+.fav-folder-shell[data-view="stack"][data-expanded="true"] .fav-folder-stage.is-touched .fav-card[data-depth="1"] { transform: translate(28px, -48px) scale(.955) rotate(5.2deg); }
+.fav-folder-shell[data-view="stack"][data-expanded="true"] .fav-folder-stage.is-touched .fav-card[data-depth="2"] { transform: translate(-30px, -78px) scale(.905) rotate(-6.2deg); }
+.fav-folder-shell[data-view="stack"][data-expanded="true"] .fav-folder-stage.is-touched .fav-card[data-depth="3"] { transform: translate(22px, -106px) scale(.86) rotate(8.2deg); }
+
+/* Clicking the front card smoothly sends it to the back while card #2 glides into #1 */
+.fav-folder-shell[data-view="stack"][data-expanded="true"] .fav-card.is-sending-back { z-index: 1 !important; transform: translate(76px, -44px) scale(.84) rotate(10deg) !important; opacity: .28 !important; transition: transform .34s cubic-bezier(.36,0,.22,1), opacity .32s ease !important; transition-delay: 0ms !important; }
+.fav-folder-shell[data-view="stack"][data-expanded="true"] .fav-folder-cards.is-advancing .fav-card[data-depth="1"] { z-index: 5; transform: translate(0, -10px) scale(1) rotate(0deg) !important; transition: transform .34s cubic-bezier(.22,1.12,.36,1) !important; transition-delay: 0ms !important; }
+.fav-folder-shell[data-view="stack"][data-expanded="true"] .fav-folder-cards.is-advancing .fav-card[data-depth="2"] { z-index: 4; transform: translate(22px, -40px) scale(.95) rotate(4.2deg) !important; transition: transform .34s cubic-bezier(.22,1.12,.36,1) !important; transition-delay: 0ms !important; }
+.fav-folder-shell[data-view="stack"][data-expanded="true"] .fav-folder-cards.is-advancing .fav-card[data-depth="3"] { z-index: 3; transform: translate(-24px, -68px) scale(.90) rotate(-5.2deg) !important; transition: transform .34s cubic-bezier(.22,1.12,.36,1) !important; transition-delay: 0ms !important; }
 
 .fav-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(28,45,66,.06); }
 .fav-card-brand { font-size: 12px; font-weight: 700; color: #203952; letter-spacing: .01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fav-card-price { font-size: 11px; font-weight: 600; color: #56708a; font-variant-numeric: tabular-nums; flex-shrink: 0; }
 
 .fav-card-body { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
-.fav-card-photo { width: 82px; height: 82px; flex-shrink: 0; border-radius: 16px; border: 1px solid rgba(255,255,255,.95); background: linear-gradient(145deg, rgba(240,247,255,.96), rgba(220,235,250,.82)); box-shadow: 0 4px 12px rgba(90,114,142,.12), inset 1px 1px 1px #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.fav-card-photo { width: 82px; height: 82px; flex-shrink: 0; border-radius: 16px; border: 1px solid rgba(255,255,255,.95); background: linear-gradient(145deg, rgba(255,255,255,.92), rgba(226,239,252,.72)); box-shadow: 0 4px 12px rgba(90,114,142,.12), inset 1px 1px 1px #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .fav-card-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .fav-card-monogram { font-size: 18px; font-weight: 700; color: #365675; letter-spacing: .04em; }
 
@@ -326,12 +356,12 @@ body.has-favorites-open .app-shell { filter: blur(7px) saturate(1.08); transform
 .favorites-empty { font-size: 13px; color: var(--ink-muted); margin: 0; line-height: 1.6; }
 
 /* Frosted translucent front folder pocket with asymmetric curved shoulder (image_2.png) */
-.fav-folder-front { position: relative; z-index: 6; margin-top: -32px; height: 124px; border-radius: 0 0 32px 32px; overflow: hidden; transform-origin: center bottom; transition: transform .32s cubic-bezier(.34,1.45,.64,1); filter: drop-shadow(0 -6px 16px rgba(72,98,128,.12)); }
+.fav-folder-front { position: relative; z-index: 7; margin-top: -32px; height: 124px; border-radius: 0 0 32px 32px; overflow: hidden; transform-origin: center bottom; transition: transform .36s cubic-bezier(.34,1.45,.64,1); filter: drop-shadow(0 -6px 16px rgba(72,98,128,.12)); cursor: pointer; }
 .fav-folder-stage.is-touched .fav-folder-front { transform: rotateX(-8deg) translateY(2px); }
 .fav-folder-stage.is-pressed .fav-folder-front { transform: rotateX(-11deg) translateY(4px); }
 .fav-front-shape { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.fav-front-shape path { fill: rgba(246,251,255,.78); stroke: rgba(255,255,255,.95); stroke-width: 1.5; }
-.fav-folder-front::before { content: ""; position: absolute; left: 0; right: 0; top: 18px; bottom: 0; border-radius: 26px 26px 32px 32px; background: linear-gradient(160deg, rgba(255,255,255,.62), rgba(235,244,253,.48) 55%, rgba(255,255,255,.74)); backdrop-filter: saturate(190%) blur(22px); -webkit-backdrop-filter: saturate(190%) blur(22px); pointer-events: none; z-index: 0; clip-path: polygon(0 12%, 34% 12%, 41% 24%, 100% 24%, 100% 100%, 0 100%); }
+.fav-front-shape path { fill: rgba(246,251,255,.82); stroke: rgba(255,255,255,.96); stroke-width: 1.5; }
+.fav-folder-front::before { content: ""; position: absolute; left: 0; right: 0; top: 18px; bottom: 0; border-radius: 26px 26px 32px 32px; background: linear-gradient(160deg, rgba(255,255,255,.64), rgba(235,244,253,.50) 55%, rgba(255,255,255,.76)); backdrop-filter: saturate(190%) blur(22px); -webkit-backdrop-filter: saturate(190%) blur(22px); pointer-events: none; z-index: 0; clip-path: polygon(0 12%, 34% 12%, 41% 24%, 100% 24%, 100% 100%, 0 100%); }
 .fav-folder-glint { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(circle 150px at var(--glint-x, 30%) var(--glint-y, 30%), rgba(255,255,255,.68), transparent 72%); opacity: 0; transition: opacity .24s ease; }
 .fav-folder-stage.is-touched .fav-folder-glint { opacity: 1; }
 .fav-front-content { position: relative; z-index: 2; height: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 38px 22px 20px; }
@@ -353,22 +383,27 @@ body.has-favorites-open .app-shell { filter: blur(7px) saturate(1.08); transform
 
 /* Expanded list mode inside the folder */
 .fav-folder-shell[data-view="list"] .fav-folder-stage { padding-top: 26px; transform: none; }
+.fav-folder-shell[data-view="list"] .fav-folder-stage::after { display: none; }
 .fav-folder-shell[data-view="list"] .fav-folder-back { top: 10px; }
 .fav-folder-shell[data-view="list"] .fav-folder-tab { top: -12px; height: 22px; }
 .fav-folder-shell[data-view="list"] .fav-folder-cards { max-height: min(56dvh, 430px); overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 44px; }
-.fav-folder-shell[data-view="list"] .fav-card { position: relative; left: auto; right: auto; top: auto; transform: none; opacity: 1; background: #ffffff; }
+.fav-folder-shell[data-view="list"] .fav-card { position: relative; left: auto; right: auto; top: auto; transform: none; opacity: 1; }
 .fav-folder-shell[data-view="list"] .fav-folder-front { margin-top: -28px; height: 102px; }
 .fav-folder-shell[data-view="list"] .fav-front-content { padding: 28px 20px 16px; }
 
 @media (max-width: 600px) {
   .favorites-overlay { padding: 14px 12px calc(16px + env(safe-area-inset-bottom, 0px)); }
-  .fav-folder-shell { width: min(95vw, 420px); gap: 10px; }
+  .fav-folder-shell { width: min(94vw, 412px); gap: 10px; }
   .favorites-search { font-size: 16px; }
   .fav-folder-stage { padding-top: 86px; }
+  .fav-folder-stage::after { top: 104px; border-radius: 28px; }
   .fav-folder-back { top: 104px; border-radius: 28px; }
   .fav-folder-cards { padding: 0 12px; }
   .fav-folder-shell[data-view="stack"] .fav-folder-cards { height: 238px; }
   .fav-folder-shell[data-view="stack"] .fav-card { left: 12px; right: 12px; padding: 12px 13px 11px; }
+  .fav-folder-shell[data-view="stack"][data-expanded="true"] .fav-card[data-depth="1"] { transform: translate(12px, -36px) scale(.95) rotate(3.4deg); }
+  .fav-folder-shell[data-view="stack"][data-expanded="true"] .fav-card[data-depth="2"] { transform: translate(-14px, -62px) scale(.90) rotate(-4.2deg); }
+  .fav-folder-shell[data-view="stack"][data-expanded="true"] .fav-card[data-depth="3"] { transform: translate(10px, -86px) scale(.855) rotate(5.6deg); }
   .fav-card-photo { width: 70px; height: 70px; border-radius: 14px; }
   .fav-card-copy h4 { font-size: 13.5px; }
   .fav-card-intro { font-size: 11.5px; }
@@ -378,9 +413,9 @@ body.has-favorites-open .app-shell { filter: blur(7px) saturate(1.08); transform
   .fav-squircle { width: 44px; height: 44px; border-radius: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app-shell, .favorites-backdrop, .fav-folder-shell, .fav-folder-stage, .fav-card, .fav-folder-front { transition: none !important; animation: none !important; }
+  .app-shell, .favorites-backdrop, .fav-folder-shell, .fav-folder-stage, .fav-folder-stage::after, .fav-card, .fav-folder-front { transition: none !important; animation: none !important; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .favorites-bar, .fav-folder-front::before { background: #f5f9fc; }
+  .favorites-bar, .fav-folder-front::before, .fav-folder-stage::after { background: #f5f9fc; }
   .favorites-overlay.is-open .favorites-backdrop { background: rgba(212,228,244,.86); }
 }

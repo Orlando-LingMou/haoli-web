@@ -18,6 +18,8 @@
   let session = { state: null, turn: null, messages: [], reference: null };
   let favorites = [];
   let favoritesOpen = false;
+  let favoritesExpanded = false;
+  let favoritesCycling = false;
   let favoritesQuery = '';
   let favoritesActiveId = null;
   let favoritesViewMode = 'stack';
@@ -260,10 +262,19 @@
     favoritesOverlay.style.setProperty('--fav-origin-y', `${dy}px`);
   }
 
+  function cardTint(id) {
+    let hash = 0;
+    const str = String(id || '');
+    for (let i = 0; i < str.length; i += 1) hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+    return hash % 6;
+  }
+
   function openFavoritesFolder(focusId = null) {
     if (favoritesCloseTimer) { clearTimeout(favoritesCloseTimer); favoritesCloseTimer = null; }
     if (focusId) favoritesActiveId = focusId;
     favoritesOpen = true;
+    favoritesExpanded = Boolean(focusId);
+    favoritesViewMode = 'stack';
     setFolderOriginFromDock();
     favoritesOverlay.hidden = false;
     favoritesOverlay.classList.remove('is-closing');
@@ -279,6 +290,8 @@
   function closeFavoritesFolder({ immediate = false } = {}) {
     if (!favoritesOpen && favoritesOverlay.hidden) return;
     favoritesOpen = false;
+    favoritesExpanded = false;
+    favoritesCycling = false;
     document.body.classList.remove('has-favorites-open');
     renderFavoritesDock();
     if (immediate) {
@@ -299,7 +312,7 @@
         favoritesOverlay.hidden = true;
         favoritesOverlay.innerHTML = '';
       }
-    }, 280);
+    }, 560);
   }
 
   function getFilteredFavorites() {
@@ -326,6 +339,31 @@
     </div>`;
   }
 
+  function formatFolderMeta(filtered, activeIdx) {
+    const count = favorites.length;
+    const activeItem = filtered[activeIdx] || null;
+    const updatedLabel = activeItem?.savedAt
+      ? new Date(activeItem.savedAt).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })
+      : '随时可看';
+    if (!count) return '还没有收藏';
+    if (favoritesViewMode === 'stack' && !favoritesExpanded) return `${count} 件好礼 · 点击展开扇形卡片`;
+    if (filtered.length > 1 && favoritesViewMode === 'stack') return `${activeIdx + 1} / ${filtered.length} 件 · 点击卡片切换下一张`;
+    return `${count} 件好礼 · ${updatedLabel}`;
+  }
+
+  function setFolderExpanded(next) {
+    favoritesExpanded = Boolean(next);
+    const shell = favoritesOverlay.querySelector('.fav-folder-shell');
+    if (shell) {
+      shell.dataset.expanded = String(favoritesExpanded);
+      const filtered = getFilteredFavorites();
+      const idx = Math.max(0, filtered.findIndex(item => item.id === favoritesActiveId));
+      const metaEl = shell.querySelector('.fav-front-meta');
+      if (metaEl) metaEl.textContent = formatFolderMeta(filtered, idx);
+    }
+    haptic(favoritesExpanded ? [10, 18, 12] : 8);
+  }
+
   function renderFavoritesOverlay({ keepSearchFocus = false } = {}) {
     if (!favoritesOpen) return;
     const activeEl = document.activeElement;
@@ -339,18 +377,17 @@
     if (activeIdx < 0) activeIdx = 0;
     if (filtered[activeIdx]) favoritesActiveId = filtered[activeIdx].id;
 
-    // Order stack so active item is depth 0 (front), followed by up to 3 peeking cards behind it.
+    // Order stack so active item is depth 0 (front), followed by up to 4 cards behind it in sequential order.
     const ordered = filtered.length
       ? [...filtered.slice(activeIdx), ...filtered.slice(0, activeIdx)]
       : [];
     const activeItem = ordered[0] || null;
     const activeImg = activeItem ? safeUrl(activeItem.imageUrl || media.get(activeItem.id)?.imageUrl || '') : '';
-    const updatedLabel = activeItem?.savedAt
-      ? new Date(activeItem.savedAt).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })
-      : '随时可看';
+    const isExpanded = favoritesViewMode === 'list' || favoritesExpanded;
 
     const renderFavCard = (item, idx) => {
       const imgUrl = safeUrl(item.imageUrl || media.get(item.id)?.imageUrl || '');
+      const monogram = escape((item.brand || item.name || '礼').slice(0, 2));
       const tags = (item.reasonTags || []).slice(0, 3).map(tag => `<span class="agent-reason-tag" data-tag-tone="${tones.has(tag.tone) ? tag.tone : 'blue'}">${escape(tag.label)}</span>`).join('');
       const introText = String(item.intro || (Array.isArray(item.reasons) && item.reasons[0]) || '已收藏的精选礼物方向，点击可回到对话继续评估。').trim();
       const sourceHref = safeUrl(item.sourcePageUrl || '');
@@ -358,13 +395,14 @@
       const isStack = favoritesViewMode === 'stack';
       const depth = Math.min(idx, 4);
       const hiddenInStack = isStack && idx > 3 ? ' is-stacked-hidden' : '';
-      return `<article class="favorites-item fav-card${idx === 0 && isStack ? ' is-front' : ''}${hiddenInStack}" data-fav-item="${escape(item.id)}" data-depth="${depth}" data-fav-select="${escape(item.id)}">
+      const tint = cardTint(item.id);
+      return `<article class="favorites-item fav-card${idx === 0 && isStack ? ' is-front' : ''}${hiddenInStack}" data-fav-item="${escape(item.id)}" data-depth="${depth}" data-tint="${tint}" data-fav-select="${escape(item.id)}">
         <header class="fav-card-head">
           <span class="fav-card-brand">${escape(item.brand || '精选好礼')}</span>
           <span class="fav-card-price">${escape(item.priceRef || '参考待核实')}</span>
         </header>
         <div class="fav-card-body">
-          <div class="fav-card-photo">${imgUrl ? `<img src="${escape(imgUrl)}" alt="${escape(item.name)}" referrerpolicy="no-referrer" />` : `<span class="fav-card-monogram">${escape((item.brand || item.name || '礼').slice(0, 2))}</span>`}</div>
+          <div class="fav-card-photo" data-monogram="${monogram}">${imgUrl ? `<img src="${escape(imgUrl)}" alt="${escape(item.name)}" referrerpolicy="no-referrer" />` : `<span class="fav-card-monogram">${monogram}</span>`}</div>
           <div class="fav-card-copy">
             <h4>${escape(item.name)}</h4>
             <p class="fav-card-intro">${escape(introText)}</p>
@@ -383,12 +421,10 @@
       ? ordered.map(renderFavCard).join('')
       : `<div class="fav-empty-card"><p class="favorites-empty">${count ? '没有找到匹配的收藏商品。' : '文件夹还是空的，看到心仪礼物点「加入收藏」就会收进这里。'}</p></div>`;
 
-    const counterText = filtered.length > 1 && favoritesViewMode === 'stack'
-      ? `${activeIdx + 1} / ${filtered.length} 件好礼 · ${updatedLabel}`
-      : `${count} 件好礼 · ${updatedLabel}`;
+    const counterText = formatFolderMeta(filtered, activeIdx);
 
     favoritesOverlay.innerHTML = `<div class="favorites-backdrop" data-fav-close></div>
-      <div class="favorites-panel fav-folder-shell" role="dialog" aria-modal="true" aria-label="收藏夹" data-view="${favoritesViewMode}">
+      <div class="favorites-panel fav-folder-shell" role="dialog" aria-modal="true" aria-label="收藏夹" data-view="${favoritesViewMode}" data-expanded="${String(isExpanded)}">
         <div class="fav-top-bar">
           ${count ? `<label class="fav-search-wrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" class="favorites-search" value="${escape(favoritesQuery)}" placeholder="搜索品牌、商品或简介" aria-label="搜索已收藏的商品" /></label>` : '<span class="fav-top-spacer"></span>'}
           <div class="fav-top-actions">
@@ -421,6 +457,16 @@
         </div>
       </div>`;
 
+    // Graceful fallback if any saved third-party image fails to load in the browser (never show broken [?] icon).
+    for (const img of favoritesOverlay.querySelectorAll('.fav-card-photo img')) {
+      img.addEventListener('error', () => {
+        const box = img.closest('.fav-card-photo');
+        if (!box) return;
+        const mono = box.dataset.monogram || '礼';
+        box.innerHTML = `<span class="fav-card-monogram">${escape(mono)}</span>`;
+      }, { once: true });
+    }
+
     bindFolderTactile();
     if (keepSearchFocus) {
       const searchInput = favoritesOverlay.querySelector('.favorites-search');
@@ -439,12 +485,29 @@
   function cycleFavorite(delta) {
     const filtered = getFilteredFavorites();
     if (filtered.length < 2) return;
+    if (!favoritesExpanded) favoritesExpanded = true;
     let idx = filtered.findIndex(item => item.id === favoritesActiveId);
     if (idx < 0) idx = 0;
     idx = (idx + delta + filtered.length) % filtered.length;
     favoritesActiveId = filtered[idx].id;
     haptic(10);
     renderFavoritesOverlay();
+  }
+
+  function sendFrontCardToBack() {
+    const filtered = getFilteredFavorites();
+    if (filtered.length < 2 || favoritesCycling) return;
+    const frontCard = favoritesOverlay.querySelector('.fav-card[data-depth="0"]');
+    if (!frontCard) { cycleFavorite(1); return; }
+    favoritesCycling = true;
+    haptic([10, 14]);
+    frontCard.classList.add('is-sending-back');
+    const stage = favoritesOverlay.querySelector('.fav-folder-cards');
+    if (stage) stage.classList.add('is-advancing');
+    setTimeout(() => {
+      favoritesCycling = false;
+      if (favoritesOpen) cycleFavorite(1);
+    }, 340);
   }
 
   function bindFolderTactile() {
@@ -492,7 +555,9 @@
       const dx = event.clientX - start.x;
       const dy = event.clientY - start.y;
       if (favoritesViewMode === 'stack' && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
-        cycleFavorite(dx < 0 ? 1 : -1);
+        if (!favoritesExpanded) setFolderExpanded(true);
+        else if (dx < 0) sendFrontCardToBack();
+        else cycleFavorite(-1);
       } else if (start.onFront && dy > 70 && Math.abs(dy) > Math.abs(dx)) {
         closeFavoritesFolder();
       } else if (event.pointerType !== 'mouse') {
@@ -583,7 +648,7 @@
     }
     const clear = event.target.closest('[data-fav-clear]');
     if (clear) {
-      favorites = []; favoritesQuery = ''; favoritesActiveId = null;
+      favorites = []; favoritesQuery = ''; favoritesActiveId = null; favoritesExpanded = false;
       persistFavorites(); syncFavoriteButtons(); renderFavorites();
       haptic(12); showStatus('已清空收藏夹。');
       return;
@@ -593,17 +658,35 @@
     const locate = event.target.closest('[data-fav-locate]');
     if (locate) { locateFavorite(locate.dataset.favLocate); return; }
     if (event.target.closest('[data-fav-prev]')) { cycleFavorite(-1); return; }
-    if (event.target.closest('[data-fav-next]')) { cycleFavorite(1); return; }
+    if (event.target.closest('[data-fav-next]')) {
+      if (!favoritesExpanded) setFolderExpanded(true);
+      else sendFrontCardToBack();
+      return;
+    }
     if (event.target.closest('[data-fav-mode]')) {
       favoritesViewMode = favoritesViewMode === 'stack' ? 'list' : 'stack';
+      if (favoritesViewMode === 'list') favoritesExpanded = true;
       haptic(12);
       renderFavoritesOverlay();
       return;
     }
+    // First click on the tucked folder pops the cards out in a fan.
+    if (favoritesViewMode === 'stack' && !favoritesExpanded && event.target.closest('[data-fav-folder]') && !event.target.closest('button, a, input')) {
+      setFolderExpanded(true);
+      return;
+    }
+    // Clicking the front pocket toggles tuck/fan cleanly.
+    if (favoritesViewMode === 'stack' && favoritesExpanded && event.target.closest('[data-fav-front]') && !event.target.closest('button, a')) {
+      setFolderExpanded(false);
+      return;
+    }
     const card = event.target.closest('[data-fav-select]');
-    if (card && !event.target.closest('button, a') && favoritesViewMode === 'stack') {
+    if (card && !event.target.closest('button, a') && favoritesViewMode === 'stack' && favoritesExpanded) {
       const selectedId = card.dataset.favSelect;
-      if (selectedId && selectedId !== favoritesActiveId) {
+      if (selectedId && selectedId === favoritesActiveId) {
+        // Clicking the front card automatically sends it to the back and promotes card #2 -> #1.
+        sendFrontCardToBack();
+      } else if (selectedId) {
         favoritesActiveId = selectedId;
         haptic(10);
         renderFavoritesOverlay();
@@ -614,6 +697,7 @@
   favoritesOverlay.addEventListener('input', event => {
     if (!event.target.classList.contains('favorites-search')) return;
     favoritesQuery = event.target.value;
+    if (favoritesQuery.trim()) favoritesExpanded = true;
     renderFavoritesOverlay({ keepSearchFocus: true });
   });
 
